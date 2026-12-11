@@ -9,6 +9,10 @@ Representation: each atom is `(<head> <Element> <neighbour> ...)` where
   the atom's neighbours other than its parent. Valence is therefore implicit
   (sum of a node's bond orders) while degree (arity) is explicit.
 
+Stereo is carried by child order: see `neighbour_seq`, `fix_tetrahedral` and
+`fix_double_bonds`. Unspecified stereo is not representable; such a centre is
+encoded as whichever isomer its child order happens to spell.
+
 Only single/double/triple bonds are handled and molecules must be acyclic, so the
 molecular graph is a tree. Structures come from PubChem: a recognisable seed set
 fetched by name, then filled out by scanning a range of PubChem CIDs. Everything
@@ -41,7 +45,9 @@ TARGET = 5000         # stop once we have this many distinct molecules
 MAX_HEAVY = 10        # cap heavy-atom count so trees stay small
 MAX_CID = 80000       # how far up the PubChem CID range to scan
 BATCH = 200           # CIDs per PubChem request
+SMILES_PROPERTY = "SMILES"  # isomeric; PubChem's CanonicalSMILES drops stereo
 ALLOWED = {"H", "C", "N", "O", "F", "Cl", "Br", "I", "S", "P"}
+PLANAR_D3 = {"C", "N"}  # elements that are trigonal planar with one double bond and 3 neighbours
 
 # A recognisable seed set, fetched by name, so the corpus opens with familiar
 # molecules across the common functional groups.
@@ -61,14 +67,16 @@ NAMES = [
 BOND_MARK = {1: "s", 2: "d", 3: "t"}  # integer bond order -> parent-bond marker
 
 
-def http_get(url):
-    """GET a URL, returning decoded text or None on failure."""
-    try:
-        with urllib.request.urlopen(url, timeout=30) as resp:
-            return resp.read().decode()
-    except Exception as exc:
-        print(f"  ! request failed: {exc}", file=sys.stderr)
-        return None
+def http_get(url, tries=4):
+    """GET a URL with retries, returning decoded text or None on failure."""
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resp:
+                return resp.read().decode()
+        except Exception as exc:
+            print(f"  ! request failed: {exc}", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+    return None
 
 
 def fetch_named(cache):
@@ -80,11 +88,12 @@ def fetch_named(cache):
             txt = http_get(
                 "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/"
                 + urllib.parse.quote(name)
-                + "/property/CanonicalSMILES/TXT"
+                + f"/property/{SMILES_PROPERTY}/TXT"
             )
-            cache[key] = txt.strip().splitlines()[0].strip() if txt else None
+            if txt:
+                cache[key] = txt.strip().splitlines()[0].strip()
             time.sleep(0.2)
-        if cache[key]:
+        if cache.get(key):
             smiles.append(cache[key])
     return smiles
 
@@ -97,7 +106,7 @@ def fetch_cid_batch(cids, cache):
         txt = http_get(
             "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/"
             + ids
-            + "/property/CanonicalSMILES/CSV"
+            + f"/property/{SMILES_PROPERTY}/CSV"
         )
         got = {}
         if txt:
@@ -108,8 +117,9 @@ def fetch_cid_batch(cids, cache):
                     smi = parts[1].strip().strip('"')
                     if cid.isdigit() and smi:
                         got[int(cid)] = smi
-        for c in missing:
-            cache[f"cid:{c}"] = got.get(c)  # None records a confirmed miss
+        if txt is not None:  # a failed request is retried next run, not cached as a miss
+            for c in missing:
+                cache[f"cid:{c}"] = got.get(c)  # None records a confirmed miss
         time.sleep(0.2)
     return [cache[f"cid:{c}"] for c in cids if cache.get(f"cid:{c}")]
 
@@ -160,29 +170,111 @@ def root_atom(mol):
     return min(candidates, key=lambda i: ranks[i])
 
 
-def node_sexpr(mol, idx, parent, parent_order):
-    """Render the subtree rooted at atom `idx` (reached from `parent`)."""
-    atom = mol.GetAtomWithIdx(idx)
-    mark = "m" if parent is None else BOND_MARK[parent_order]
-    head = f"{mark}{atom.GetDegree()}"
-    children = [atom.GetSymbol()]
-    for bond in atom.GetBonds():
-        nbr = bond.GetOtherAtomIdx(idx)
-        if nbr == parent:
+def rooted_children(mol, root, order):
+    """Parent and child lists of every atom in the tree rooted at `root`;
+    `order(kids)` may reorder each atom's children in place before descending."""
+    parent, children = {root: None}, {}
+
+    def visit(idx):
+        kids = [b.GetOtherAtomIdx(idx) for b in mol.GetAtomWithIdx(idx).GetBonds()
+                if b.GetOtherAtomIdx(idx) != parent[idx]]
+        order(kids)
+        children[idx] = kids
+        for k in kids:
+            parent[k] = idx
+            visit(k)
+
+    visit(root)
+    return parent, children
+
+
+def neighbour_seq(idx, parent, children):
+    """Children, then parent. Every rule permutes this sequence only by an even
+    permutation (or one made even by swapping identical subtrees), so its parity
+    is where stereo lives."""
+    return children[idx] + ([] if parent[idx] is None else [parent[idx]])
+
+
+def is_odd(ref, perm):
+    """Parity of the permutation taking list `ref` to list `perm`."""
+    pos = [ref.index(x) for x in perm]
+    return sum(pos[i] > pos[j] for i in range(len(pos)) for j in range(i + 1, len(pos))) % 2 == 1
+
+
+def swap_first_two(kids):
+    kids[0], kids[1] = kids[1], kids[0]
+
+
+def fix_tetrahedral(mol, parent, children):
+    """Order each chiral centre's children so its tag, read in `neighbour_seq`
+    order, is CCW."""
+    for atom in mol.GetAtoms():
+        tag = atom.GetChiralTag()
+        if tag not in (Chem.ChiralType.CHI_TETRAHEDRAL_CW, Chem.ChiralType.CHI_TETRAHEDRAL_CCW):
             continue
-        children.append(node_sexpr(mol, nbr, idx, bond_order(bond)))
-    return "(" + " ".join([head, *children]) + ")"
+        i = atom.GetIdx()
+        ref = [b.GetOtherAtomIdx(i) for b in atom.GetBonds()]
+        if (tag == Chem.ChiralType.CHI_TETRAHEDRAL_CCW) == is_odd(ref, neighbour_seq(i, parent, children)):
+            swap_first_two(children[i])
+
+
+def ez_ref(w, partner, parent, children, rank):
+    """For a stereo double-bond end `w`: its neighbour right after `partner` in
+    the cyclic order of `neighbour_seq` (rank 1), or the one after that (rank 2).
+    A degree-2 end has a single other neighbour, returned for either rank."""
+    seq = neighbour_seq(w, parent, children)
+    if len(seq) == 2:
+        return next(x for x in seq if x != partner)
+    k = seq.index(partner)
+    return seq[(k + rank) % 3]
+
+
+def fix_double_bonds(mol, parent, children):
+    """Order children so every stereo double bond u=v reads as:
+    ez_ref(u, rank 1) is cis to ez_ref(v, rank 2), taking a degree-3 end as u.
+    Both ends degree 2 (e.g. an azo N=N) leaves no order to carry E/Z."""
+    for bond in mol.GetBonds():
+        stereo = bond.GetStereo()
+        if stereo == Chem.BondStereo.STEREONONE or stereo == Chem.BondStereo.STEREOANY:
+            continue
+        u, v = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
+        sa, sb = bond.GetStereoAtoms()
+        if mol.GetAtomWithIdx(u).GetDegree() != 3:
+            u, v, sa, sb = v, u, sb, sa
+        if mol.GetAtomWithIdx(u).GetDegree() != 3:
+            raise ValueError(f"E/Z on a double bond with two degree-2 ends: {Chem.MolToSmiles(mol)}")
+        want_cis = stereo in (Chem.BondStereo.STEREOZ, Chem.BondStereo.STEREOCIS)
+        a = ez_ref(u, v, parent, children, 1)
+        d = ez_ref(v, u, parent, children, 2)
+        if ((a == sa) == (d == sb)) != want_cis:
+            swap_first_two(children[u])
+
+
+def tree_sexpr(mol, root, order):
+    """Render `mol` rooted at `root`, children ordered by `order` and then
+    adjusted so the order carries the molecule's stereo."""
+    parent, children = rooted_children(mol, root, order)
+    fix_tetrahedral(mol, parent, children)
+    fix_double_bonds(mol, parent, children)
+
+    def node(idx):
+        atom = mol.GetAtomWithIdx(idx)
+        p = parent[idx]
+        mark = "m" if p is None else BOND_MARK[bond_order(mol.GetBondBetweenAtoms(p, idx))]
+        return "(" + " ".join([f"{mark}{atom.GetDegree()}", atom.GetSymbol(), *map(node, children[idx])]) + ")"
+
+    return node(root)
 
 
 def to_tree(mol):
     """Convert a prepared mol into its rooted tree S-expression."""
-    return node_sexpr(mol, root_atom(mol), None, None)
+    return tree_sexpr(mol, root_atom(mol), lambda kids: None)
 
 
 def collect_shapes(mol, bond_types, sp3_degrees, term_multibond=None):
     """Record this molecule's bond types, all-single-bond atom degrees, and the
-    `(order, degree)` shapes of multi-bonded centres whose multi-bond partner is
-    terminal (degree 1), e.g. a carbonyl `C=O` -> `(2, 3)`."""
+    `(order, degree, element)` shapes of multi-bonded centres whose multi-bond
+    partner is terminal (degree 1), e.g. a carbonyl `C=O` -> `(2, 3, "C")`."""
     for bond in mol.GetBonds():
         di, dj = bond.GetBeginAtom().GetDegree(), bond.GetEndAtom().GetDegree()
         bond_types.add((min(di, dj), bond_order(bond), max(di, dj)))
@@ -191,7 +283,7 @@ def collect_shapes(mol, bond_types, sp3_degrees, term_multibond=None):
                 # `end` is the centre (>=2 substituents to reorder), `other` the
                 # terminal partner across the multi-bond.
                 if other.GetDegree() == 1 and end.GetDegree() >= 3:
-                    term_multibond.add((bond_order(bond), end.GetDegree()))
+                    term_multibond.add((bond_order(bond), end.GetDegree(), end.GetSymbol()))
     for atom in mol.GetAtoms():
         if all(bond_order(b) == 1 for b in atom.GetBonds()):
             sp3_degrees.add(atom.GetDegree())
@@ -293,19 +385,33 @@ def terminal_multibond_rules(term_multibond):
     Emitted in the rooted-at-the-terminal-partner form `(m1 ?p (<order><deg> ...))`;
     re-rooting carries it to such centres anywhere in the tree. Adjacent
     transpositions of the centre's `deg-1` children generate their full symmetric
-    group. Sound for any element because a degree-1 partner cannot bear the
-    second substituent E/Z would require.
+    group.
+
+    A degree-3 centre double-bonded to its partner may be planar (C=O) or
+    pyramidal and chiral (a sulfoxide S=O), and only the element tells them
+    apart, so its swap is emitted per planar element. A degree-4 one (S, P) is
+    tetrahedral and gets the `s4` treatment: rotation plus duplicate-guarded swap.
     """
     out = []
-    for order, deg in sorted(term_multibond):
+
+    def term(name, kids_l, kids_r, mark, deg, c="?c"):
+        inner_l, inner_r = sexpr(f"{mark}{deg}", c, kids_l), sexpr(f"{mark}{deg}", c, kids_r)
+        out.append(f"{name}: {sexpr('m1', '?p', [inner_l])} => {sexpr('m1', '?p', [inner_r])}")
+
+    for order, deg in sorted({(o, d) for o, d, _ in term_multibond}):
         mark = BOND_MARK[order]
         kids = [f"?n{k}" for k in range(deg - 1)]
-        for k in range(deg - 2):
-            swapped = kids[:]
-            swapped[k], swapped[k + 1] = swapped[k + 1], swapped[k]
-            inner_l = sexpr(f"{mark}{deg}", "?c", kids)
-            inner_r = sexpr(f"{mark}{deg}", "?c", swapped)
-            out.append(f"comm_term_{mark}{deg}_{k}: {sexpr('m1', '?p', [inner_l])} => {sexpr('m1', '?p', [inner_r])}")
+        if (order, deg) == (2, 3):
+            for elem in sorted({e for o, d, e in term_multibond if (o, d) == (2, 3)} & PLANAR_D3):
+                term(f"comm_term_d3_{elem}", kids, kids[::-1], mark, deg, elem)
+        elif (order, deg) == (2, 4):
+            term("rot_term_d4", kids, kids[1:] + kids[:1], mark, deg)
+            term("comm_term_d4_dup", kids[:2] + kids[1:2], [kids[1], kids[0], kids[1]], mark, deg)
+        else:
+            for k in range(deg - 2):
+                swapped = kids[:]
+                swapped[k], swapped[k + 1] = swapped[k + 1], swapped[k]
+                term(f"comm_term_{mark}{deg}_{k}", kids, swapped, mark, deg)
     return out
 
 
@@ -371,13 +477,13 @@ def main():
     ]
     lines = header + reroots + [
         "",
-        "// Commutativity (neighbours are unordered). Unconditionally only proper",
-        "// rotations of the local geometry, so no rule ever merges a stereoisomer:",
-        "//   * a double/triple-bonded centre gets no rotation (a swap would flip E/Z);",
-        "//   * a tetrahedral centre uses A4 as a root, C3 with the parent pinned (never a",
-        "//     bare transposition, so enantiomers stay distinct);",
-        "//   * a pyramidal centre uses C3 as a root and nothing as a child; a divalent",
-        "//     centre uses its C2 swap.",
+        "// Commutativity. Stereo (tetrahedral and E/Z) is the parity of an atom's",
+        "// children-then-parent sequence, which re-rooting preserves. Unconditionally",
+        "// only even permutations of it, so no rule ever merges a stereoisomer:",
+        "//   * a tetrahedral centre uses A4 as a root, C3 with the parent pinned;",
+        "//   * a 3-neighbour centre uses C3 as a root and nothing as a child;",
+        "//   * a divalent centre uses its swap: it carries no parity (a degree-2 end",
+        "//     of a double bond leaves E/Z to the other end).",
     ] + comms + [
         "",
         "// Transpositions guarded by a local achirality witness -- always sound, and",
@@ -387,7 +493,8 @@ def main():
         "//     other two may be swapped (the shared `?n` slot is the witness);",
     ] + dups + [
         "//   * `_term`: the multi-bond partner is terminal (`m1`, e.g. a carbonyl =O),",
-        "//     so no E/Z geometry exists and the centre's neighbours reorder freely.",
+        "//     so no E/Z geometry exists; a planar centre's neighbours reorder freely",
+        "//     (element-specific: a sulfoxide S=O is chiral), a tetrahedral one's as s4.",
     ] + terms
 
     with open(os.path.join(outdir, "molecules.rewrites"), "w") as fh:
