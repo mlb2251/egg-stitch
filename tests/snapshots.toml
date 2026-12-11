@@ -810,6 +810,21 @@ rules = "data/domains/molecules/molecules.rewrites"
 oracle = { rules = "data/domains/molecules/molecules.rewrites" }
 
 [[case]]
+name = "stitch/ring_molecules"
+kind = "stitch"
+input = "data/domains/ring-molecules/ring_molecules.json"
+oracle = "beta"
+
+[[case]]
+name = "stitch/ring_molecules_dsr"
+kind = "stitch"
+input = "data/domains/ring-molecules/ring_molecules.json"
+fixture = "ring-molecules/ring_molecules.dsr"
+steps = "2000"
+rules = "data/domains/ring-molecules/ring_molecules.rewrites"
+oracle = { rules = "data/domains/ring-molecules/ring_molecules.rewrites" }
+
+[[case]]
 name = "stitch/conditional_branch_unify_cap5"
 kind = "stitch"
 input = "data/domains/conditional/if_branch_unify.json"
