@@ -91,11 +91,11 @@ def substructure_cids(smiles, max_records=8000):
 
 
 def smiles_for_cids(cids):
-    """Fetch canonical SMILES for a list of CIDs, batched."""
+    """Fetch isomeric SMILES for a list of CIDs, batched."""
     base = "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
     out = []
     for i in range(0, len(cids), 150):
-        t = http(f"{base}/compound/cid/{','.join(map(str, cids[i:i + 150]))}/property/CanonicalSMILES/CSV")
+        t = http(f"{base}/compound/cid/{','.join(map(str, cids[i:i + 150]))}/property/{M.SMILES_PROPERTY}/CSV")
         if t:
             for line in t.splitlines()[1:]:
                 parts = line.split(",")
@@ -112,14 +112,7 @@ def stereocentre_free(mol):
 
 def scramble(mol, rng):
     """Encode `mol` from a random root with every node's children shuffled."""
-    def node(idx, parent, parent_order):
-        atom = mol.GetAtomWithIdx(idx)
-        mark = "m" if parent is None else M.BOND_MARK[parent_order]
-        nbrs = [(b.GetOtherAtomIdx(idx), M.bond_order(b)) for b in atom.GetBonds() if b.GetOtherAtomIdx(idx) != parent]
-        rng.shuffle(nbrs)
-        kids = [f"{mark}{atom.GetDegree()}", atom.GetSymbol()] + [node(n, idx, o) for n, o in nbrs]
-        return "(" + " ".join(kids) + ")"
-    return node(rng.randrange(mol.GetNumAtoms()), None, None)
+    return M.tree_sexpr(mol, rng.randrange(mol.GetNumAtoms()), rng.shuffle)
 
 
 def build_family(name, substruct, max_heavy, target, seed, cache):

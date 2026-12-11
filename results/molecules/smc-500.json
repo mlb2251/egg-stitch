@@ -5,26 +5,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.521305799484253,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.3832242488861084,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -32,26 +32,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.383669137954712,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.4143011569976807,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -59,26 +59,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.490555763244629,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.3506412506103516,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -86,26 +86,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.519582748413086,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.3456015586853027,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -113,26 +113,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.474684238433838,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.427964687347412,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -140,26 +140,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.5344939231872559,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.3150994777679443,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -167,26 +167,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.4577617645263672,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.348670482635498,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -194,26 +194,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.4440348148345947,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.3315222263336182,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -221,26 +221,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.5013184547424316,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.4262125492095947,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ],
     [
@@ -248,26 +248,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:hexyl",
         "file": "hexyl.scram",
-        "initial_cost": 4370,
-        "final_cost": 815,
-        "compression_ratio": 5.361963190184049,
-        "elapsed_secs": 1.294206142425537,
+        "initial_cost": 4382,
+        "final_cost": 802,
+        "compression_ratio": 5.4638403990024935,
+        "elapsed_secs": 1.3830657005310059,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 ?#0))))",
+          "fn_1: (fn_0 (fn_0 (fn_0 (fn_0 (fn_0 ?#0)))))",
           "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
+          "fn_3: (s3 C ?#0 (d1 O))"
         ],
-        "egraph_min_term_size": 4371.0,
+        "egraph_min_term_size": 4383.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1418,
-          1102,
-          928,
-          816
+          1435,
+          1117,
+          945,
+          803
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 5.356617647058823
+        "egg_compression_ratio": 5.4582814445828145
       }
     ]
   ],
@@ -277,53 +277,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:ester",
         "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.0129854679107666,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (m2 O (fn_0 ?#0) (s3 C ?#1 (d1 O)))",
-          "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
-        ],
-        "egraph_min_term_size": 3557.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
-        ],
-        "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:ester",
-        "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.0287775993347168,
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.9333271980285645,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
           "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
         ],
-        "egraph_min_term_size": 3557.0,
+        "egraph_min_term_size": 3571.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
+          1643,
+          1256,
+          969,
+          859
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
+        "egg_compression_ratio": 4.157159487776484
       }
     ],
     [
@@ -331,26 +304,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:ester",
         "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 0.9687285423278809,
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.9069943428039551,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (m2 O (fn_0 ?#0) (s3 C ?#1 (d1 O)))",
+          "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
           "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
         ],
-        "egraph_min_term_size": 3557.0,
+        "egraph_min_term_size": 3571.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
+          1643,
+          1256,
+          969,
+          859
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
+        "egg_compression_ratio": 4.157159487776484
       }
     ],
     [
@@ -358,26 +331,53 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:ester",
         "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.026360034942627,
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.8736710548400879,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
+          "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
+          "fn_2: (fn_0 (s1 H))",
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
+        ],
+        "egraph_min_term_size": 3571.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1643,
+          1256,
+          969,
+          859
+        ],
+        "num_steps_run": 55,
+        "egg_compression_ratio": 4.157159487776484
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:ester",
+        "file": "ester.scram",
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.9436078071594238,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_1: (m1 O (d3 C (s2 O (fn_0 ?#0)) ?#1))",
           "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
         ],
-        "egraph_min_term_size": 3557.0,
+        "egraph_min_term_size": 3571.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
+          1643,
+          1256,
+          969,
+          859
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
+        "egg_compression_ratio": 4.157159487776484
       }
     ],
     [
@@ -385,26 +385,80 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:ester",
         "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.0338776111602783,
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.9473865032196045,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
+          "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
+          "fn_2: (fn_0 (s1 H))",
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
+        ],
+        "egraph_min_term_size": 3571.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1643,
+          1256,
+          969,
+          859
+        ],
+        "num_steps_run": 55,
+        "egg_compression_ratio": 4.157159487776484
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:ester",
+        "file": "ester.scram",
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.909712553024292,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
+          "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
+          "fn_2: (fn_0 (s1 H))",
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
+        ],
+        "egraph_min_term_size": 3571.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1643,
+          1256,
+          969,
+          859
+        ],
+        "num_steps_run": 55,
+        "egg_compression_ratio": 4.157159487776484
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:ester",
+        "file": "ester.scram",
+        "initial_cost": 3570,
+        "final_cost": 859,
+        "compression_ratio": 4.1559953434225845,
+        "elapsed_secs": 0.9498767852783203,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
           "fn_2: (fn_0 (s1 H))",
           "fn_3: (d3 C (s1 H) (s1 H))"
         ],
-        "egraph_min_term_size": 3557.0,
+        "egraph_min_term_size": 3571.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
+          1643,
+          1256,
+          969,
+          860
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
+        "egg_compression_ratio": 4.152325581395349
       }
     ],
     [
@@ -412,53 +466,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:ester",
         "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 0.977994441986084,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (m2 O (s3 C (d1 O) ?#0) (fn_0 ?#1))",
-          "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
-        ],
-        "egraph_min_term_size": 3557.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
-        ],
-        "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:ester",
-        "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.0777156352996826,
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.9460403919219971,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
           "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
         ],
-        "egraph_min_term_size": 3557.0,
+        "egraph_min_term_size": 3571.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
+          1643,
+          1256,
+          969,
+          859
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
+        "egg_compression_ratio": 4.157159487776484
       }
     ],
     [
@@ -466,26 +493,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:ester",
         "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.003199815750122,
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.8646352291107178,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
           "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
         ],
-        "egraph_min_term_size": 3557.0,
+        "egraph_min_term_size": 3571.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
+          1643,
+          1256,
+          969,
+          859
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
+        "egg_compression_ratio": 4.157159487776484
       }
     ],
     [
@@ -493,53 +520,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:ester",
         "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.0633113384246826,
+        "initial_cost": 3570,
+        "final_cost": 858,
+        "compression_ratio": 4.160839160839161,
+        "elapsed_secs": 0.918365478515625,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_1: (m2 O (fn_0 ?#0) (s3 C (d1 O) ?#1))",
           "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
+          "fn_3: (s3 C (d3 C (s1 H) (s1 H)) ?#0)"
         ],
-        "egraph_min_term_size": 3557.0,
+        "egraph_min_term_size": 3571.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
+          1643,
+          1256,
+          969,
+          859
         ],
         "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:ester",
-        "file": "ester.scram",
-        "initial_cost": 3556,
-        "final_cost": 849,
-        "compression_ratio": 4.188457008244994,
-        "elapsed_secs": 1.0084211826324463,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_1: (m2 O (s3 C (d1 O) ?#0) (fn_0 ?#1))",
-          "fn_2: (fn_0 (s1 H))",
-          "fn_3: (d3 C (s1 H) (s1 H))"
-        ],
-        "egraph_min_term_size": 3557.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1629,
-          1248,
-          959,
-          850
-        ],
-        "num_steps_run": 55,
-        "egg_compression_ratio": 4.184705882352941
+        "egg_compression_ratio": 4.157159487776484
       }
     ]
   ],
@@ -549,26 +549,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:glycol",
         "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8557891845703125,
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.7008225917816162,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
           "fn_1: (s4 C (s1 H) ?#0 (s1 H))",
           "fn_2: (s1 H)",
           "fn_3: (s3 C (d1 O) ?#0)"
         ],
-        "egraph_min_term_size": 2977.0,
+        "egraph_min_term_size": 2973.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
+          1129,
+          801,
+          676,
+          609
         ],
         "num_steps_run": 62,
-        "egg_compression_ratio": 4.880327868852459
+        "egg_compression_ratio": 4.8817733990147785
       }
     ],
     [
@@ -576,134 +576,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:glycol",
         "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8414978981018066,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
-          "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
-        ],
-        "egraph_min_term_size": 2977.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
-        ],
-        "num_steps_run": 61,
-        "egg_compression_ratio": 4.880327868852459
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:glycol",
-        "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8176817893981934,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
-          "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
-        ],
-        "egraph_min_term_size": 2977.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
-        ],
-        "num_steps_run": 61,
-        "egg_compression_ratio": 4.880327868852459
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:glycol",
-        "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8270680904388428,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
-          "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
-        ],
-        "egraph_min_term_size": 2977.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
-        ],
-        "num_steps_run": 61,
-        "egg_compression_ratio": 4.880327868852459
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:glycol",
-        "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8766777515411377,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)) (s1 H))",
-          "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
-        ],
-        "egraph_min_term_size": 2977.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
-        ],
-        "num_steps_run": 62,
-        "egg_compression_ratio": 4.880327868852459
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:glycol",
-        "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8402881622314453,
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.6567239761352539,
         "library": [
           "fn_0: (s4 C (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)) (s1 H))",
           "fn_1: (s4 C (s1 H) ?#0 (s1 H))",
           "fn_2: (s1 H)",
           "fn_3: (s3 C (d1 O) ?#0)"
         ],
-        "egraph_min_term_size": 2977.0,
+        "egraph_min_term_size": 2973.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
+          1129,
+          801,
+          676,
+          609
         ],
-        "num_steps_run": 59,
-        "egg_compression_ratio": 4.880327868852459
+        "num_steps_run": 62,
+        "egg_compression_ratio": 4.8817733990147785
       }
     ],
     [
@@ -711,26 +603,26 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:glycol",
         "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.804818868637085,
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.6863901615142822,
         "library": [
           "fn_0: (s4 C (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)) (s1 H))",
           "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_2: (s1 H)",
           "fn_3: (s3 C (d1 O) ?#0)"
         ],
-        "egraph_min_term_size": 2977.0,
+        "egraph_min_term_size": 2973.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
+          1129,
+          801,
+          676,
+          609
         ],
         "num_steps_run": 61,
-        "egg_compression_ratio": 4.880327868852459
+        "egg_compression_ratio": 4.8817733990147785
       }
     ],
     [
@@ -738,26 +630,53 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:glycol",
         "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8684966564178467,
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.6711061000823975,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
+          "fn_1: (s4 C ?#0 (s1 H) (s1 H))",
+          "fn_2: (s1 H)",
+          "fn_3: (s3 C (d1 O) ?#0)"
+        ],
+        "egraph_min_term_size": 2973.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1129,
+          801,
+          676,
+          609
+        ],
+        "num_steps_run": 61,
+        "egg_compression_ratio": 4.8817733990147785
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:glycol",
+        "file": "glycol.scram",
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.6949374675750732,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
           "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
           "fn_2: (s1 H)",
           "fn_3: (s3 C (d1 O) ?#0)"
         ],
-        "egraph_min_term_size": 2977.0,
+        "egraph_min_term_size": 2973.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
+          1129,
+          801,
+          676,
+          609
         ],
-        "num_steps_run": 57,
-        "egg_compression_ratio": 4.880327868852459
+        "num_steps_run": 61,
+        "egg_compression_ratio": 4.8817733990147785
       }
     ],
     [
@@ -765,53 +684,134 @@
         "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
         "domain": "molecules:glycol",
         "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.8312280178070068,
-        "library": [
-          "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
-          "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
-          "fn_2: (s1 H)",
-          "fn_3: (s3 C (d1 O) ?#0)"
-        ],
-        "egraph_min_term_size": 2977.0,
-        "timed_out": false,
-        "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
-        ],
-        "num_steps_run": 62,
-        "egg_compression_ratio": 4.880327868852459
-      }
-    ],
-    [
-      {
-        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
-        "domain": "molecules:glycol",
-        "file": "glycol.scram",
-        "initial_cost": 2976,
-        "final_cost": 609,
-        "compression_ratio": 4.886699507389163,
-        "elapsed_secs": 0.834343671798706,
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.6516211032867432,
         "library": [
           "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
           "fn_1: (s4 C (s1 H) ?#0 (s1 H))",
           "fn_2: (s1 H)",
           "fn_3: (s3 C (d1 O) ?#0)"
         ],
-        "egraph_min_term_size": 2977.0,
+        "egraph_min_term_size": 2973.0,
         "timed_out": false,
         "cost_at_end_of_each_iter": [
-          1133,
-          800,
-          677,
-          610
+          1129,
+          801,
+          676,
+          609
         ],
-        "num_steps_run": 62,
-        "egg_compression_ratio": 4.880327868852459
+        "num_steps_run": 60,
+        "egg_compression_ratio": 4.8817733990147785
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:glycol",
+        "file": "glycol.scram",
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.7010974884033203,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
+          "fn_1: (s4 C (s1 H) ?#0 (s1 H))",
+          "fn_2: (s1 H)",
+          "fn_3: (s3 C (d1 O) ?#0)"
+        ],
+        "egraph_min_term_size": 2973.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1129,
+          801,
+          676,
+          609
+        ],
+        "num_steps_run": 61,
+        "egg_compression_ratio": 4.8817733990147785
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:glycol",
+        "file": "glycol.scram",
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.699150562286377,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)))",
+          "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
+          "fn_2: (s1 H)",
+          "fn_3: (s3 C (d1 O) ?#0)"
+        ],
+        "egraph_min_term_size": 2973.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1129,
+          801,
+          676,
+          609
+        ],
+        "num_steps_run": 61,
+        "egg_compression_ratio": 4.8817733990147785
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:glycol",
+        "file": "glycol.scram",
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.680901288986206,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)) (s1 H))",
+          "fn_1: (s4 C (s1 H) (s1 H) ?#0)",
+          "fn_2: (s1 H)",
+          "fn_3: (s3 C (d1 O) ?#0)"
+        ],
+        "egraph_min_term_size": 2973.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1129,
+          801,
+          676,
+          609
+        ],
+        "num_steps_run": 61,
+        "egg_compression_ratio": 4.8817733990147785
+      }
+    ],
+    [
+      {
+        "method": "OursSmc(num_steps=100, num_particles=500, temperature=100.0, max_arity=2)",
+        "domain": "molecules:glycol",
+        "file": "glycol.scram",
+        "initial_cost": 2972,
+        "final_cost": 608,
+        "compression_ratio": 4.8881578947368425,
+        "elapsed_secs": 0.696605920791626,
+        "library": [
+          "fn_0: (s4 C (s1 H) (s4 C (s1 H) (s1 H) (s2 O ?#0)) (s1 H))",
+          "fn_1: (s4 C (s1 H) ?#0 (s1 H))",
+          "fn_2: (s1 H)",
+          "fn_3: (s3 C (d1 O) ?#0)"
+        ],
+        "egraph_min_term_size": 2973.0,
+        "timed_out": false,
+        "cost_at_end_of_each_iter": [
+          1129,
+          801,
+          676,
+          609
+        ],
+        "num_steps_run": 61,
+        "egg_compression_ratio": 4.8817733990147785
       }
     ]
   ]
