@@ -7,7 +7,7 @@ each ring to a node leaves a tree; spiro and bridged systems are not. Grammar:
 
   atom outside rings  (<att><n> E child...)
   ring atom           (q<n>[cw|ccw] E child...)
-  edge                (<att>E<r> <mark> u v ring [ring])
+  edge                (<att>E<r> u <mark> v ring [ring])
   ring                (R<k> b0 y1 b1 ... y<k-2> b<k-2>)
   bond                s | d | t | a, or (J<mark> ring) when a ring hangs on it
   rev                 (rev X): X with every direction-dependent part flipped
@@ -113,7 +113,7 @@ def render(n):
     elif isinstance(n, RingAtom):
         parts = [f"q{len(n.children)}{n.label}", n.elem, *map(render, n.children)]
     elif isinstance(n, Edge):
-        parts = [f"{n.att}E{len(n.rings)}", n.mark, render(n.u), render(n.v), *map(render, n.rings)]
+        parts = [f"{n.att}E{len(n.rings)}", render(n.u), n.mark, render(n.v), *map(render, n.rings)]
     else:
         parts = [f"R{len(n.atoms) + 2}", render_bond(n.bonds[0])]
         for a, b in zip(n.atoms, n.bonds[1:]):
@@ -171,7 +171,7 @@ def parse(s):
         if head == "rev":
             return flip(build(rest[0]))
         if m := re.fullmatch(r"([msdt])E[12]", head):
-            return Edge(m[1], rest[0], build(rest[1]), build(rest[2]), [build(x) for x in rest[3:]])
+            return Edge(m[1], rest[1], build(rest[0]), build(rest[2]), [build(x) for x in rest[3:]])
         if re.fullmatch(r"R\d+", head):
             return Ring([build(x) for x in rest[1::2]], [bond(x) for x in rest[0::2]])
         if m := re.fullmatch(r"q\d+(cw|ccw)?", head):
@@ -582,8 +582,8 @@ def ring_rules(shapes):
         reversed_ = ring_listing([rev(x) for x in b[::-1]], [rev(x) for x in y[::-1]])
         out.append(f"rev_R{k}: {rev(sx(f'R{k}', ring_listing(b, y)))} => {sx(f'R{k}', reversed_)}")
     for att in sorted(edge_atts):
-        out.append(f"swap_{att}E2: {sx(f'{att}E2', '?M', '?u', '?v', '?A', '?B')} => "
-                   f"{sx(f'{att}E2', '?M', rev('?u'), rev('?v'), '?B', '?A')}")
+        out.append(f"swap_{att}E2: {sx(f'{att}E2', '?u', '?M', '?v', '?A', '?B')} => "
+                   f"{sx(f'{att}E2', rev('?u'), '?M', rev('?v'), '?B', '?A')}")
     for k in sorted(sizes):
         m = k - 2
         b, y = vs("b", m + 1), vs("y", m, 1)
@@ -593,15 +593,15 @@ def ring_rules(shapes):
     for i, mk, r, n, lab in sorted(attach["atom"]):
         xs, cs = vs("x", i - 1), vs("c", n)
         rest = ["?v", "?A", *(["?B"] if r == 2 else [])]
-        lhs = sx(f"m{i}", "?e", xs, sx(f"{mk}E{r}", "?M", sx(f"q{n}{lab}", "?f", cs), rest))
-        rhs = sx(f"mE{r}", "?M", sx(f"q{n + 1}{lab}", "?f", cs, sx(f"{mk}{i - 1}", "?e", xs)), rest)
+        lhs = sx(f"m{i}", "?e", xs, sx(f"{mk}E{r}", sx(f"q{n}{lab}", "?f", cs), "?M", rest))
+        rhs = sx(f"mE{r}", sx(f"q{n + 1}{lab}", "?f", cs, sx(f"{mk}{i - 1}", "?e", xs)), "?M", rest)
         out.append(f"reroot_{i}_{mk}E{r}_q{n}{lab}: {lhs} <=> {rhs}")
     for (r, n, lab), mk, (r2, n2, lab2) in sorted(attach["ring"]):
         cs, ds = vs("c", n), vs("d", n2)
         rest = ["?v", "?A", *(["?B"] if r == 2 else [])]
         rest2 = ["?w", "?A2", *(["?B2"] if r2 == 2 else [])]
-        lhs = sx(f"mE{r}", "?M", sx(f"q{n + 1}{lab}", "?f", cs, sx(f"{mk}E{r2}", "?N", sx(f"q{n2}{lab2}", "?g", ds), rest2)), rest)
-        rhs = sx(f"mE{r2}", "?N", sx(f"q{n2 + 1}{lab2}", "?g", ds, sx(f"{mk}E{r}", "?M", sx(f"q{n}{lab}", "?f", cs), rest)), rest2)
+        lhs = sx(f"mE{r}", sx(f"q{n + 1}{lab}", "?f", cs, sx(f"{mk}E{r2}", sx(f"q{n2}{lab2}", "?g", ds), "?N", rest2)), "?M", rest)
+        rhs = sx(f"mE{r2}", sx(f"q{n2 + 1}{lab2}", "?g", ds, sx(f"{mk}E{r}", sx(f"q{n}{lab}", "?f", cs), "?M", rest)), "?N", rest2)
         out.append(f"reroot_E{r}q{n}{lab}_{mk}_E{r2}q{n2}{lab2}: {lhs} <=> {rhs}")
     return out
 
@@ -616,14 +616,14 @@ def reflect_rules(att, k, b, y, marks):
 
     for last in sorted(marks):
         old = sx(f"R{k}", ring_listing([*b[:-1], last], y))
-        out.append(f"reflect_{att}E1_R{k}_{last}: {sx(f'{att}E1', '?M', '?u', '?v', old)} => "
-                   f"{sx(f'{att}E1', last, rev('?u'), rev(y[-1]), new_ring('?M'))}")
+        out.append(f"reflect_{att}E1_R{k}_{last}: {sx(f'{att}E1', '?u', '?M', '?v', old)} => "
+                   f"{sx(f'{att}E1', rev('?u'), last, rev(y[-1]), new_ring('?M'))}")
         for mk in sorted(marks):
-            out.append(f"reflect_{att}E2_R{k}_{last}_{mk}: {sx(f'{att}E2', mk, '?u', '?v', old, '?B')} => "
-                       f"{sx(f'{att}E1', last, rev('?u'), rev(y[-1]), new_ring(sx(f'J{mk}', rev('?B'))))}")
+            out.append(f"reflect_{att}E2_R{k}_{last}_{mk}: {sx(f'{att}E2', '?u', mk, '?v', old, '?B')} => "
+                       f"{sx(f'{att}E1', rev('?u'), last, rev(y[-1]), new_ring(sx(f'J{mk}', rev('?B'))))}")
         old_j = sx(f"R{k}", ring_listing([*b[:-1], sx(f"J{last}", "?C")], y))
-        out.append(f"reflect_{att}E1_R{k}_J{last}: {sx(f'{att}E1', '?M', '?u', '?v', old_j)} => "
-                   f"{sx(f'{att}E2', last, rev('?u'), rev(y[-1]), new_ring('?M'), rev('?C'))}")
+        out.append(f"reflect_{att}E1_R{k}_J{last}: {sx(f'{att}E1', '?u', '?M', '?v', old_j)} => "
+                   f"{sx(f'{att}E2', rev('?u'), last, rev(y[-1]), new_ring('?M'), rev('?C'))}")
     return out
 
 
@@ -636,14 +636,14 @@ def rotate_rules(k, b, y, marks):
 
     for first in sorted(marks):
         old = sx(f"R{k}", ring_listing([first, *b[1:]], y))
-        out.append(f"rot_mE1_R{k}_{first}: {sx('mE1', '?M', '?u', '?v', old)} => "
-                   f"{sx('mE1', first, rev('?v'), y[0], new_ring('?M'))}")
+        out.append(f"rot_mE1_R{k}_{first}: {sx('mE1', '?u', '?M', '?v', old)} => "
+                   f"{sx('mE1', rev('?v'), first, y[0], new_ring('?M'))}")
         for mk in sorted(marks):
-            out.append(f"rot_mE2_R{k}_{first}_{mk}: {sx('mE2', mk, '?u', '?v', old, '?B')} => "
-                       f"{sx('mE1', first, rev('?v'), y[0], new_ring(sx(f'J{mk}', '?B')))}")
+            out.append(f"rot_mE2_R{k}_{first}_{mk}: {sx('mE2', '?u', mk, '?v', old, '?B')} => "
+                       f"{sx('mE1', rev('?v'), first, y[0], new_ring(sx(f'J{mk}', '?B')))}")
         old_j = sx(f"R{k}", ring_listing([sx(f"J{first}", "?C"), *b[1:]], y))
-        out.append(f"rot_mE1_R{k}_J{first}: {sx('mE1', '?M', '?u', '?v', old_j)} => "
-                   f"{sx('mE2', first, rev('?v'), y[0], new_ring('?M'), '?C')}")
+        out.append(f"rot_mE1_R{k}_J{first}: {sx('mE1', '?u', '?M', '?v', old_j)} => "
+                   f"{sx('mE2', rev('?v'), first, y[0], new_ring('?M'), '?C')}")
     return out
 
 
