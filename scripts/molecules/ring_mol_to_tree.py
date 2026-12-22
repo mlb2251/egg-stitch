@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """Encode molecules with rings as egg-stitch trees, plus their symmetry rewrites.
 
-Every ring system hangs from an edge: one ring bond, with its two atoms and
-the one or two rings containing it. A molecule is encodable when collapsing
-each ring to a node leaves a tree; spiro and bridged systems are not. Grammar:
+Every ring system hangs from an edge: one ring bond, its two atoms, and a ring
+containing it. A molecule is encodable when collapsing each ring to a node
+leaves a tree; spiro and bridged systems are not. Grammar:
 
   atom outside rings  (<att><n> E child...)
   ring atom           (q<n>[cw|ccw] E child...)
-  edge                (<att>E<r> u <mark> v ring [ring])
+  edge                (<att>E u <bond> v ring)
   ring                (R<k> b0 y1 b1 ... y<k-2> b<k-2>)
-  bond                s | d | t | a, or (J<mark> ring) when a ring hangs on it
+  bond                s | d | t | a, or (<mark>J ring) when another ring shares it
   rev                 (rev X): X with every direction-dependent part flipped
 
 <att> is m at the root, else the mark of the bond from the parent atom (to u,
-for an edge). <n> counts children; <r> counts the edge's rings. A ring hanging
-on bond (p, q), listed in that order, runs from q round to p: b0 joins q and
-y1, b<k-2> joins y<k-2> and p. An edge (u, v) counts as listing u, v.
+for an edge). <n> counts children. A ring hanging on bond (p, q), listed in that
+order, runs from q round to p: b0 joins q and y1, b<k-2> joins y<k-2> and p.
+An edge's ring and any J ring in its bond slot both hang on (u, v).
 
 Stereo is read along each atom's neighbour sequence:
   atom outside rings  children, then parent
@@ -23,8 +23,9 @@ Stereo is read along each atom's neighbour sequence:
                       (p, q, y1, ..., y<k-2>), then its neighbour in a ring
                       hanging on an adjacent bond
   edge atom           children, then the parent (u only), then the other edge
-                      atom, then its neighbour in each of the edge's rings,
-                      then its neighbour in a ring hanging on an adjacent bond
+                      atom, then its neighbour in the edge's ring, then its
+                      neighbour in a ring hanging on an adjacent bond (or on
+                      the edge's own bond)
 Atoms outside rings carry chirality as child-order parity (always ccw). A ring
 atom carries a cw/ccw label: its chirality read along its sequence, or, at a
 three-neighbour end of a stereo double bond, a bit XORed into E/Z. E/Z: from
@@ -91,12 +92,13 @@ class RingAtom:
 
 @dataclass
 class Edge:
-    """The ring bond u-v at the top of a ring system, with the rings containing it."""
+    """The ring bond u-v at the top of a ring system, with a ring containing it;
+    `slot` is the bond, as in Ring.bonds."""
     att: str
-    mark: str
+    slot: tuple
     u: RingAtom
     v: RingAtom
-    rings: list
+    ring: "Ring"
 
 
 @dataclass
@@ -113,7 +115,7 @@ def render(n):
     elif isinstance(n, RingAtom):
         parts = [f"q{len(n.children)}{n.label}", n.elem, *map(render, n.children)]
     elif isinstance(n, Edge):
-        parts = [f"{n.att}E{len(n.rings)}", render(n.u), n.mark, render(n.v), *map(render, n.rings)]
+        parts = [f"{n.att}E", render(n.u), render_bond(n.slot), render(n.v), render(n.ring)]
     else:
         parts = [f"R{len(n.atoms) + 2}", render_bond(n.bonds[0])]
         for a, b in zip(n.atoms, n.bonds[1:]):
@@ -124,7 +126,7 @@ def render(n):
 def render_bond(b):
     """A bond slot: its mark, or a J-node holding the ring that hangs on it."""
     mark, ring = b
-    return mark if ring is None else f"(J{mark} {render(ring)})"
+    return mark if ring is None else f"({mark}J {render(ring)})"
 
 
 def flip(n):
@@ -164,14 +166,14 @@ def parse(s):
             return x, None
         if x[0] == "rev":
             return flip_bond(bond(x[1]))
-        return x[0][1:], build(x[1])
+        return x[0][:-1], build(x[1])
 
     def build(t):
         head, rest = t[0], t[1:]
         if head == "rev":
             return flip(build(rest[0]))
-        if m := re.fullmatch(r"([msdt])E[12]", head):
-            return Edge(m[1], rest[1], build(rest[0]), build(rest[2]), [build(x) for x in rest[3:]])
+        if m := re.fullmatch(r"([msdt])E", head):
+            return Edge(m[1], bond(rest[1]), build(rest[0]), build(rest[2]), build(rest[3]))
         if re.fullmatch(r"R\d+", head):
             return Ring([build(x) for x in rest[1::2]], [bond(x) for x in rest[0::2]])
         if m := re.fullmatch(r"q\d+(cw|ccw)?", head):
@@ -189,8 +191,9 @@ def atom_nodes(n):
     if isinstance(n, Edge):
         yield from atom_nodes(n.u)
         yield from atom_nodes(n.v)
-        for r in n.rings:
-            yield from atom_nodes(r)
+        yield from atom_nodes(n.ring)
+        if n.slot[1] is not None:
+            yield from atom_nodes(n.slot[1])
     elif isinstance(n, Ring):
         for a in n.atoms:
             yield from atom_nodes(a)
@@ -245,12 +248,16 @@ def structure(root):
         u, v = e.u.idx, e.v.idx
         if parent is not None:
             bonds.append((parent, u, e.att))
-        bonds.append((u, v, e.mark))
+        mark, shared = e.slot
+        bonds.append((u, v, mark))
         extra = {}
-        for r in e.rings:
-            ring(r, u, v, extra)
-        ring_atom(e.u, [*([] if parent is None else [parent]), v, *(r.atoms[-1].idx for r in e.rings), *extra.get(u, [])])
-        ring_atom(e.v, [u, *(r.atoms[0].idx for r in e.rings), *extra.get(v, [])])
+        ring(e.ring, u, v, extra)
+        if shared is not None:
+            extra.setdefault(v, []).append(shared.atoms[0].idx)
+            extra.setdefault(u, []).append(shared.atoms[-1].idx)
+            ring(shared, u, v, extra)
+        ring_atom(e.u, [*([] if parent is None else [parent]), v, e.ring.atoms[-1].idx, *extra.get(u, [])])
+        ring_atom(e.v, [u, e.ring.atoms[0].idx, *extra.get(v, [])])
 
     if isinstance(root, Edge):
         edge(root, None)
@@ -354,10 +361,11 @@ def encode(mol, rng=None):
     def edge(u, parent):
         v = pick([n for n in nbrs(u, None) if in_ring(u, n)])
         ks = [k for k, es in enumerate(ring_edges) if frozenset((u, v)) in es]
-        done.update(ks)
+        main = rng.choice(ks) if rng else ks[0]
+        done.add(main)
         eu, ev = ring_atom(u, parent), ring_atom(v, None)
         att = "m" if parent is None else mark(parent, u)
-        return Edge(att, mark(u, v), eu, ev, [ring(k, u, v) for k in ks])
+        return Edge(att, slot(u, v, main), eu, ev, ring(main, u, v))
 
     def ring(k, p, q):
         cyc, n = rings[k], len(rings[k])
@@ -576,79 +584,42 @@ def ring_rules(shapes):
             out.append(f"rev_q{n}{lab}: {rev(sx(f'q{n}{lab}', '?e', kids))} => {sx(f'q{n}{FLIP[lab]}', '?e', kids)}")
     for mk in sorted(marks):
         out.append(f"rev_{mk}: {rev(mk)} => {mk}")
-        out.append(f"rev_J{mk}: {rev(sx(f'J{mk}', '?r'))} => {sx(f'J{mk}', sx('rev', '?r'))}")
+        out.append(f"rev_{mk}J: {rev(sx(f'{mk}J', '?r'))} => {sx(f'{mk}J', rev('?r'))}")
+    for att in sorted(edge_atts):
+        for mk in sorted(marks):
+            out.append(f"swap_{att}E_{mk}J: {sx(f'{att}E', '?u', sx(f'{mk}J', '?B'), '?v', '?A')} => "
+                       f"{sx(f'{att}E', rev('?u'), sx(f'{mk}J', '?A'), rev('?v'), '?B')}")
     for k in sorted(sizes):
         b, y = vs("b", k - 1), vs("y", k - 2, 1)
-        reversed_ = ring_listing([rev(x) for x in b[::-1]], [rev(x) for x in y[::-1]])
-        out.append(f"rev_R{k}: {rev(sx(f'R{k}', ring_listing(b, y)))} => {sx(f'R{k}', reversed_)}")
-    for att in sorted(edge_atts):
-        out.append(f"swap_{att}E2: {sx(f'{att}E2', '?u', '?M', '?v', '?A', '?B')} => "
-                   f"{sx(f'{att}E2', rev('?u'), '?M', rev('?v'), '?B', '?A')}")
-    for k in sorted(sizes):
-        m = k - 2
-        b, y = vs("b", m + 1), vs("y", m, 1)
+        ring = sx(f"R{k}", ring_listing(b, y))
+        out.append(f"rev_R{k}: {rev(ring)} => "
+                   f"{sx(f'R{k}', ring_listing([rev(x) for x in b[::-1]], [rev(x) for x in y[::-1]]))}")
+        # Keep u, move v to u's other neighbour in the ring: the ring reverses.
+        reflected = sx(f"R{k}", ring_listing([*(rev(x) for x in b[-2::-1]), rev("?M")],
+                                             [*(rev(x) for x in y[-2::-1]), rev("?v")]))
         for att in sorted(edge_atts):
-            out += reflect_rules(att, k, b, y, marks)
-        out += rotate_rules(k, b, y, marks)
-    for i, mk, r, n, lab in sorted(attach["atom"]):
+            out.append(f"reflect_{att}E_R{k}: {sx(f'{att}E', '?u', '?M', '?v', ring)} => "
+                       f"{sx(f'{att}E', rev('?u'), rev(b[-1]), rev(y[-1]), reflected)}")
+        # At the root, move the edge one bond along the ring: (u, v) becomes (v, y1).
+        rotated = sx(f"R{k}", ring_listing([*b[1:], "?M"], [*y[1:], rev("?u")]))
+        out.append(f"rot_mE_R{k}: {sx('mE', '?u', '?M', '?v', ring)} => {sx('mE', rev('?v'), b[0], y[0], rotated)}")
+    for i, mk, n, lab in sorted(attach["atom"]):
         xs, cs = vs("x", i - 1), vs("c", n)
-        rest = ["?v", "?A", *(["?B"] if r == 2 else [])]
-        lhs = sx(f"m{i}", "?e", xs, sx(f"{mk}E{r}", sx(f"q{n}{lab}", "?f", cs), "?M", rest))
-        rhs = sx(f"mE{r}", sx(f"q{n + 1}{lab}", "?f", cs, sx(f"{mk}{i - 1}", "?e", xs)), "?M", rest)
-        out.append(f"reroot_{i}_{mk}E{r}_q{n}{lab}: {lhs} <=> {rhs}")
-    for (r, n, lab), mk, (r2, n2, lab2) in sorted(attach["ring"]):
+        lhs = sx(f"m{i}", "?e", xs, sx(f"{mk}E", sx(f"q{n}{lab}", "?f", cs), "?M", "?v", "?A"))
+        rhs = sx("mE", sx(f"q{n + 1}{lab}", "?f", cs, sx(f"{mk}{i - 1}", "?e", xs)), "?M", "?v", "?A")
+        out.append(f"reroot_{i}_{mk}E_q{n}{lab}: {lhs} <=> {rhs}")
+    for (n, lab), mk, (n2, lab2) in sorted(attach["ring"]):
         cs, ds = vs("c", n), vs("d", n2)
-        rest = ["?v", "?A", *(["?B"] if r == 2 else [])]
-        rest2 = ["?w", "?A2", *(["?B2"] if r2 == 2 else [])]
-        lhs = sx(f"mE{r}", sx(f"q{n + 1}{lab}", "?f", cs, sx(f"{mk}E{r2}", sx(f"q{n2}{lab2}", "?g", ds), "?N", rest2)), "?M", rest)
-        rhs = sx(f"mE{r2}", sx(f"q{n2 + 1}{lab2}", "?g", ds, sx(f"{mk}E{r}", sx(f"q{n}{lab}", "?f", cs), "?M", rest)), "?N", rest2)
-        out.append(f"reroot_E{r}q{n}{lab}_{mk}_E{r2}q{n2}{lab2}: {lhs} <=> {rhs}")
-    return out
-
-
-def reflect_rules(att, k, b, y, marks):
-    """Keep u, move v to u's other neighbour in the first ring: that ring reverses."""
-    out = []
-    inner_rev = [rev(x) for x in b[:-1][::-1]], [rev(x) for x in y[:-1][::-1]]
-
-    def new_ring(slot):
-        return sx(f"R{k}", ring_listing([*inner_rev[0], slot], [*inner_rev[1], rev("?v")]))
-
-    for last in sorted(marks):
-        old = sx(f"R{k}", ring_listing([*b[:-1], last], y))
-        out.append(f"reflect_{att}E1_R{k}_{last}: {sx(f'{att}E1', '?u', '?M', '?v', old)} => "
-                   f"{sx(f'{att}E1', rev('?u'), last, rev(y[-1]), new_ring('?M'))}")
-        for mk in sorted(marks):
-            out.append(f"reflect_{att}E2_R{k}_{last}_{mk}: {sx(f'{att}E2', '?u', mk, '?v', old, '?B')} => "
-                       f"{sx(f'{att}E1', rev('?u'), last, rev(y[-1]), new_ring(sx(f'J{mk}', rev('?B'))))}")
-        old_j = sx(f"R{k}", ring_listing([*b[:-1], sx(f"J{last}", "?C")], y))
-        out.append(f"reflect_{att}E1_R{k}_J{last}: {sx(f'{att}E1', '?u', '?M', '?v', old_j)} => "
-                   f"{sx(f'{att}E2', rev('?u'), last, rev(y[-1]), new_ring('?M'), rev('?C'))}")
-    return out
-
-
-def rotate_rules(k, b, y, marks):
-    """At the root, move the edge one bond along its first ring: (u, v) becomes (v, y1)."""
-    out = []
-
-    def new_ring(slot):
-        return sx(f"R{k}", ring_listing([*b[1:], slot], [*y[1:], rev("?u")]))
-
-    for first in sorted(marks):
-        old = sx(f"R{k}", ring_listing([first, *b[1:]], y))
-        out.append(f"rot_mE1_R{k}_{first}: {sx('mE1', '?u', '?M', '?v', old)} => "
-                   f"{sx('mE1', rev('?v'), first, y[0], new_ring('?M'))}")
-        for mk in sorted(marks):
-            out.append(f"rot_mE2_R{k}_{first}_{mk}: {sx('mE2', '?u', mk, '?v', old, '?B')} => "
-                       f"{sx('mE1', rev('?v'), first, y[0], new_ring(sx(f'J{mk}', '?B')))}")
-        old_j = sx(f"R{k}", ring_listing([sx(f"J{first}", "?C"), *b[1:]], y))
-        out.append(f"rot_mE1_R{k}_J{first}: {sx('mE1', '?u', '?M', '?v', old_j)} => "
-                   f"{sx('mE2', rev('?v'), first, y[0], new_ring('?M'), '?C')}")
+        inner = sx(f"{mk}E", sx(f"q{n2}{lab2}", "?g", ds), "?N", "?w", "?A2")
+        lhs = sx("mE", sx(f"q{n + 1}{lab}", "?f", cs, inner), "?M", "?v", "?A")
+        outer = sx(f"{mk}E", sx(f"q{n}{lab}", "?f", cs), "?M", "?v", "?A")
+        rhs = sx("mE", sx(f"q{n2 + 1}{lab2}", "?g", ds, outer), "?N", "?w", "?A2")
+        out.append(f"reroot_q{n}{lab}_{mk}_q{n2}{lab2}: {lhs} <=> {rhs}")
     return out
 
 
 def rule_shapes(mols, trees):
-    """What the ring rules range over: ring sizes, ring-bond marks, edge attachments,
+    """What the ring rules range over: ring sizes, bond marks, edge attachments,
     the largest ring-atom child count, and the exocyclic bonds a root can cross."""
     sizes, marks, atts, max_n = set(), set(), {"m"}, 0
     labelled = set()
@@ -656,8 +627,8 @@ def rule_shapes(mols, trees):
     def walk(x):
         if isinstance(x, Edge):
             atts.add(x.att)
-            marks.add(x.mark)
-            for c in (x.u, x.v, *x.rings):
+            marks.add(x.slot[0])
+            for c in (x.u, x.v, x.ring, *([] if x.slot[1] is None else [x.slot[1]])):
                 walk(c)
         elif isinstance(x, Ring):
             sizes.add(len(x.atoms) + 2)
@@ -682,9 +653,7 @@ def rule_shapes(mols, trees):
     for mol, t in zip(mols, trees):
         def side(a):
             exo = sum(not b.IsInRing() for b in a.GetBonds())
-            rs = [1, 2] if mol.GetRingInfo().NumAtomRings(a.GetIdx()) == 2 else [1]
-            labs = ["cw", "ccw"] if (id(t), a.GetIdx()) in labelled else [""]
-            return [(r, exo - 1, lab) for r in rs for lab in labs]
+            return [(exo - 1, lab) for lab in (["cw", "ccw"] if (id(t), a.GetIdx()) in labelled else [""])]
         for bond in mol.GetBonds():
             if bond.IsInRing():
                 continue
