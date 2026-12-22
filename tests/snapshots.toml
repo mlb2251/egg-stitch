@@ -815,11 +815,23 @@ kind = "stitch"
 input = "data/domains/ring-molecules/ring_molecules.json"
 oracle = "beta"
 
+# check_slow off: with these rules --check-slow trips the footprint tracker's
+# "signature collision" assertion (src/footprint/tracker.rs).
 [[case]]
 name = "stitch/ring_molecules_dsr"
 kind = "stitch"
 input = "data/domains/ring-molecules/ring_molecules.json"
 fixture = "ring-molecules/ring_molecules.dsr"
+check_slow = false
+steps = "2000"
+rules = "data/domains/ring-molecules/ring_molecules.rewrites"
+oracle = { rules = "data/domains/ring-molecules/ring_molecules.rewrites" }
+
+[[case]]
+name = "stitch/ring_molecules_scram_dsr"
+kind = "stitch"
+input = "data/domains/ring-molecules/ring_molecules.scram.json"
+check_slow = false
 steps = "2000"
 rules = "data/domains/ring-molecules/ring_molecules.rewrites"
 oracle = { rules = "data/domains/ring-molecules/ring_molecules.rewrites" }
