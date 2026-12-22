@@ -9,11 +9,12 @@ leaves a tree; spiro and bridged systems are not. Grammar:
   ring atom           (q<n>[cw|ccw] E child...)
   edge                (<att>E u <bond> v ring)
   ring                (R<k> b0 y1 b1 ... y<k-2> b<k-2>)
-  bond                s | d | t | a, or (<mark>J ring) when another ring shares it
+  ring bond           sigma | delta | tau | alpha, or (<mark>J ring) when another
+                      ring shares it
   rev                 (rev X): X with every direction-dependent part flipped
 
-<att> is m at the root, else the mark of the bond from the parent atom (to u,
-for an edge). <n> counts children. A ring hanging on bond (p, q), listed in that
+<att> is m at the root, else s, d or t for the bond from the parent atom (to u,
+for an edge). Ring bonds use sigma, delta, tau and alpha (aromatic) instead. <n> counts children. A ring hanging on bond (p, q), listed in that
 order, runs from q round to p: b0 joins q and y1, b<k-2> joins y<k-2> and p.
 An edge's ring and any J ring in its bond slot both hang on (u, v).
 
@@ -67,8 +68,10 @@ BATCH = 150
 
 CW, CCW = Chem.ChiralType.CHI_TETRAHEDRAL_CW, Chem.ChiralType.CHI_TETRAHEDRAL_CCW
 UNSET_BOND = (Chem.BondStereo.STEREONONE, Chem.BondStereo.STEREOANY)
-BOND_TYPE = {"s": Chem.BondType.SINGLE, "d": Chem.BondType.DOUBLE,
-             "t": Chem.BondType.TRIPLE, "a": Chem.BondType.AROMATIC}
+RING_MARK = {1: "sigma", 2: "delta", 3: "tau"}
+BOND_TYPE = {"s": Chem.BondType.SINGLE, "d": Chem.BondType.DOUBLE, "t": Chem.BondType.TRIPLE,
+             "sigma": Chem.BondType.SINGLE, "delta": Chem.BondType.DOUBLE, "tau": Chem.BondType.TRIPLE,
+             "alpha": Chem.BondType.AROMATIC}
 FLIP = {"": "", "cw": "ccw", "ccw": "cw"}
 
 
@@ -335,8 +338,11 @@ def encode(mol, rng=None):
         return rng.choice(xs) if rng else min(xs, key=rank.__getitem__)
 
     def mark(i, j):
+        return M.BOND_MARK[M.bond_order(mol.GetBondBetweenAtoms(i, j))]
+
+    def ring_mark(i, j):
         b = mol.GetBondBetweenAtoms(i, j)
-        return "a" if b.GetIsAromatic() else M.BOND_MARK[M.bond_order(b)]
+        return "alpha" if b.GetIsAromatic() else RING_MARK[M.bond_order(b)]
 
     def in_ring(i, j):
         return mol.GetBondBetweenAtoms(i, j).IsInRing()
@@ -379,9 +385,9 @@ def encode(mol, rng=None):
     def slot(x, z, k):
         others = [s for s, es in enumerate(ring_edges) if s != k and s not in done and frozenset((x, z)) in es]
         if not others:
-            return mark(x, z), None
+            return ring_mark(x, z), None
         done.add(others[0])
-        return mark(x, z), ring(others[0], x, z)
+        return ring_mark(x, z), ring(others[0], x, z)
 
     heavy = [a.GetIdx() for a in mol.GetAtoms() if a.GetAtomicNum() > 1]
     outside = [i for i in heavy if not ring_of[i]]
@@ -441,7 +447,7 @@ def to_mol(root):
         rw.AddAtom(a)
     for u, v, mark in bonds:
         rw.AddBond(u, v, BOND_TYPE[mark])
-        if mark == "a":
+        if mark == "alpha":
             rw.GetBondBetweenAtoms(u, v).SetIsAromatic(True)
             rw.GetAtomWithIdx(u).SetIsAromatic(True)
             rw.GetAtomWithIdx(v).SetIsAromatic(True)
