@@ -36,7 +36,7 @@ fn run_with<F: LanguageFamily, O: StitchOp>(original_programs: Vec<String>, rule
     let start = Instant::now();
     let rules: Vec<io::Rule<F, O>> = io::parse(rules).expect("Failed to parse rules");
     let (data, initial_cost) = io::load_egraph::<F, O>(&original_programs, &rules, args.only_use_dsrs_at_start, args.weights, args.iter_limit, args.node_limit);
-    println!("load_egraph took {:.3}s", start.elapsed().as_secs_f64());
+    log::info!("load_egraph took {:.3}s", start.elapsed().as_secs_f64());
     let (library, cost_after_rewrites, cost_at_end_of_each_iter, final_rewritten, heap_sizes_at_end, search_ends) = multiple_step_search::<F, O>(data, &rules, args);
     let final_cost = cost_at_end_of_each_iter.as_ref().and_then(|v| v.last().copied());
     RunResult {
