@@ -31,3 +31,6 @@ scripts/epfl-circuits/*.aig
 
 # Docker build context assembled by artifact/prepare.sh
 artifact/build/
+
+# Extension module placed in the source tree by `maturin develop`
+python/estitch/*.so

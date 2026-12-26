@@ -48,6 +48,12 @@ make server
 # Then open http://localhost:8066/viz/interactive.html
 ```
 
+### Python package
+`python/` is a workspace member that builds the `estitch` Python package with
+maturin (`pip install ./python`). Its keyword arguments are passed through as
+CLI flags, so new `Args` fields need no changes there. Test with
+`pytest python/tests`.
+
 ## Testing
 
 ### Snapshot (bless/check) suite
