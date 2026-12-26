@@ -16,6 +16,7 @@ pub mod math;
 pub mod pattern;
 pub mod results;
 pub mod revexpr;
+pub mod run;
 pub mod search;
 pub mod shared;
 pub mod shift;
