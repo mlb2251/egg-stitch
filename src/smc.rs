@@ -330,7 +330,6 @@ pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>
 
     let num_particles = args.num_particles;
     let num_steps = args.num_steps.expect("--num-steps is required for SMC search");
-    let temperature = args.temperature.expect("--temperature is required for SMC search");
     let dead_runs = args.dead_runs;
     let verbose = args.verbose;
 
