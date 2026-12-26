@@ -25,6 +25,7 @@ pub mod smc;
 
 use std::time::Instant;
 
+use anyhow::{Context, ensure};
 use clap::{Parser, ValueEnum};
 use colored::Colorize;
 use rand::rngs::StdRng;
@@ -359,8 +360,8 @@ pub struct Args {
 }
 
 impl Args {
-    /// Resolves flag interactions after parsing.
-    pub fn normalize(&mut self) {
+    /// Resolves flag interactions after parsing, rejecting invalid combinations.
+    pub fn normalize(&mut self) -> anyhow::Result<()> {
         if self.allow_useless_vars {
             self.opt_useless_frozen = false;
             self.opt_useless_inline = false;
@@ -369,10 +370,30 @@ impl Args {
         // Enforce that `--var-order` requires the freeze rule (see `VarOrder`).
         // Resolve `--freeze-rule` as the search drivers do (best-first defaults on).
         let freeze_rule_on = self.freeze_rule.resolve(matches!(self.search, SearchKind::BestFirst));
-        assert!(freeze_rule_on || self.var_order == search::VarOrder::MeanNodesPerClass, "--var-order requires the freeze rule to be on");
+        ensure!(freeze_rule_on || self.var_order == search::VarOrder::MeanNodesPerClass, "--var-order requires the freeze rule to be on");
         // `--compression-limit` is a single-abstraction stop: with stacked
         // abstractions there's no one ratio to stop at.
-        assert!(self.compression_limit.is_none() || self.num_abstractions == 1, "--compression-limit requires --num-abstractions 1");
+        ensure!(self.compression_limit.is_none() || self.num_abstractions == 1, "--compression-limit requires --num-abstractions 1");
+        if let Some(limit) = self.time_limit {
+            ensure!(std::time::Duration::try_from_secs_f64(limit).is_ok(), "--time-limit must be a non-negative number of seconds, got {limit}");
+        }
+        // The cap prunes factors over `cap` rows, so each must first have had a
+        // chance to decompose, else a benign independent product in
+        // `(cap, decompose_min_rows)` rows is pruned as a fake blowup.
+        if let Some(cap) = self.max_match_set {
+            ensure!(self.decompose_min_rows <= cap, "--decompose-min-rows ({}) must be <= --max-match-set ({cap})", self.decompose_min_rows);
+        }
+        if matches!(self.search, SearchKind::Smc) {
+            ensure!(self.num_steps.is_some(), "--num-steps is required for SMC search");
+            // A non-positive temperature makes every weight `-cost/T` non-finite
+            // or inverts the objective.
+            let temperature = self.temperature.context("--temperature is required for SMC search")?;
+            ensure!(temperature > 0.0 && temperature.is_finite(), "--temperature must be a positive finite number, got {temperature}");
+            // A negative boost makes the cumulative resampling weights
+            // non-monotonic, breaking `weighted_choice`.
+            ensure!(self.boost_reuse_weight >= 0.0 && self.boost_reuse_weight.is_finite(), "--boost-reuse-weight must be a non-negative finite number, got {}", self.boost_reuse_weight);
+        }
+        Ok(())
     }
 }
 

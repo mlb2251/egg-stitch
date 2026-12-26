@@ -1,6 +1,6 @@
 use crate::lang::{LanguageFamily, StitchAnalysis, StitchEgraph, StitchLanguage, StitchOp, Weights};
 use crate::shared::SharedData;
-use anyhow::anyhow;
+use anyhow::{Context, anyhow};
 use egg::{Analysis, Pattern, Rewrite};
 use std::path::Path;
 
@@ -8,9 +8,10 @@ use std::path::Path;
 pub type Rule<F, O> = Rewrite<<F as LanguageFamily>::Apply<O>, StitchAnalysis>;
 
 /// Reads a JSON file containing a list of s-expression strings.
-pub fn read_programs(path: impl AsRef<Path>) -> Vec<String> {
-    let contents = std::fs::read_to_string(path).expect("Failed to read file");
-    serde_json::from_str(&contents).expect("Failed to parse JSON")
+pub fn read_programs(path: impl AsRef<Path>) -> anyhow::Result<Vec<String>> {
+    let path = path.as_ref();
+    let contents = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    serde_json::from_str(&contents).with_context(|| format!("parsing {}", path.display()))
 }
 
 /// Builds an egraph from s-expression strings and saturates it under `rules`.
@@ -19,10 +20,10 @@ pub fn read_programs(path: impl AsRef<Path>) -> Vec<String> {
 /// minimum AST cost of that root *before* any rewrites were applied.
 /// `iter_limit` and `node_limit` cap the e-saturation iterations and egraph
 /// node count when applying rules.
-pub fn load_egraph<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &[Rule<F, O>], only_use_dsrs_at_start: bool, weights: Weights, iter_limit: usize, node_limit: usize) -> (SharedData<F, O>, usize) {
+pub fn load_egraph<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &[Rule<F, O>], only_use_dsrs_at_start: bool, weights: Weights, iter_limit: usize, node_limit: usize) -> anyhow::Result<(SharedData<F, O>, usize)> {
     log::info!("Loaded {} programs", programs.len());
 
-    let (egraph_before_rules, root) = programs_to_egraph::<F::Apply<O>>(programs, weights);
+    let (egraph_before_rules, root) = programs_to_egraph::<F::Apply<O>>(programs, weights)?;
     log::info!("Egraph size: {}", egraph_before_rules.classes().len());
 
     let cost_before_rewrites = extract_root_size(&egraph_before_rules, root);
@@ -43,9 +44,9 @@ pub fn load_egraph<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &
         let programs = extract_programs::<F::Apply<O>>(&runner.egraph, root);
         let data = egraph_from_programs::<F, O>(&programs, &[], weights, iter_limit, node_limit);
         log::info!("Egraph size after dropping rules: {}", data.egraph.classes().len());
-        return (data, cost_before_rewrites);
+        return Ok((data, cost_before_rewrites));
     }
-    (SharedData::new(runner.egraph, root), cost_before_rewrites)
+    Ok((SharedData::new(runner.egraph, root), cost_before_rewrites))
 }
 
 /// Extracts the size-minimal program string for each child of the `programs`
@@ -63,7 +64,7 @@ pub fn extract_programs<L: StitchLanguage>(egraph: &StitchEgraph<L>, root: egg::
 /// equivalences. `iter_limit` and `node_limit` cap the e-saturation iterations and
 /// egraph node count when applying rules.
 pub fn egraph_from_programs<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &[Rule<F, O>], weights: Weights, iter_limit: usize, node_limit: usize) -> SharedData<F, O> {
-    let (egraph, root) = programs_to_egraph::<F::Apply<O>>(programs, weights);
+    let (egraph, root) = programs_to_egraph::<F::Apply<O>>(programs, weights).expect("Failed to parse extracted programs");
     let mut runner: egg::Runner<F::Apply<O>, StitchAnalysis> = egg::Runner::new(StitchAnalysis::new(weights));
     runner = runner.with_egraph(egraph).with_iter_limit(iter_limit).with_node_limit(node_limit).run(rules);
     runner.egraph.rebuild();
@@ -71,19 +72,13 @@ pub fn egraph_from_programs<F: LanguageFamily, O: StitchOp>(programs: &[String],
 }
 
 /// Parses a list of s-expression strings into a fresh egraph wrapped in a `(programs ...)` root.
-fn programs_to_egraph<L: StitchLanguage>(programs: &[String], weights: Weights) -> (StitchEgraph<L>, egg::Id) {
+fn programs_to_egraph<L: StitchLanguage>(programs: &[String], weights: Weights) -> anyhow::Result<(StitchEgraph<L>, egg::Id)> {
     let mut egraph: StitchEgraph<L> = egg::EGraph::new(StitchAnalysis::new(weights));
-    let expr_ids: Vec<egg::Id> = programs
-        .iter()
-        .map(|s| {
-            let expr = L::parse_program(s).unwrap_or_else(|e| panic!("Failed to parse expression: {s}: {e}"));
-            egraph.add_expr(&expr)
-        })
-        .collect();
+    let expr_ids: Vec<egg::Id> = programs.iter().map(|s| Ok(egraph.add_expr(&L::parse_program(s)?))).collect::<anyhow::Result<_>>()?;
     let programs_node = L::from_op("programs", expr_ids).expect("Failed to create programs node");
     let root = egraph.add(programs_node);
     egraph.rebuild();
-    (egraph, root)
+    Ok((egraph, root))
 }
 
 /// Returns the minimum weighted size of the expression rooted at `root`,
