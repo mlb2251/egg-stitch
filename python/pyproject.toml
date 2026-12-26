@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "estitch"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version", "description", "license"]
+
+[tool.maturin]
+module-name = "estitch._core"
+strip = true
