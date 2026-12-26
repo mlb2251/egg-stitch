@@ -29,7 +29,9 @@ pub struct RunResult {
     pub timestamp: f64,
     /// Which search algorithm produced this run ("smc" or "best-first").
     pub search: String,
-    pub input_file: String,
+    /// `None` when the programs were passed in memory.
+    pub input_file: Option<String>,
+    /// `None` when there were no rules or they were passed in memory.
     pub rules_file: Option<String>,
     pub elapsed_secs: f64,
     /// Minimum AST size of the corpus before any rewrite rules were applied.

@@ -29,7 +29,7 @@ fn op_children_pattern(programs: &[&str]) -> String {
     let root = egraph.add(OpChildrenLanguage::<Op>::from_op("programs", ids).unwrap());
     egraph.rebuild();
     let args = Args::parse_from(["egg-stitch", "--search", "best-first", "--num-steps", "20000", "--max-arity", "2", "--num-abstractions", "1"]);
-    let (library, ..) = multiple_step_search::<OpChildren, Op>(SharedData::new(egraph, root), &args);
+    let (library, ..) = multiple_step_search::<OpChildren, Op>(SharedData::new(egraph, root), &[], &args);
     assert_eq!(library.len(), 1, "expected one abstraction, got {}", library.len());
     library[0].pattern.clone()
 }
@@ -42,7 +42,7 @@ fn lambda_calc_pattern(programs: &[&str]) -> String {
     let root = egraph.add(<Lang as FromOp>::from_op("programs", ids).unwrap());
     egraph.rebuild();
     let args = Args::parse_from(["egg-stitch", "--language", "lambda-calc", "--search", "best-first", "--num-steps", "20000", "--max-arity", "2", "--num-abstractions", "1"]);
-    let (library, ..) = multiple_step_search::<LambdaCalc, OpDB<Op>>(SharedData::new(egraph, root), &args);
+    let (library, ..) = multiple_step_search::<LambdaCalc, OpDB<Op>>(SharedData::new(egraph, root), &[], &args);
     assert_eq!(library.len(), 1, "expected one abstraction, got {}", library.len());
     library[0].pattern.clone()
 }
