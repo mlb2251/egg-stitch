@@ -2,34 +2,36 @@ use crate::lang::{LanguageFamily, StitchAnalysis, StitchEgraph, StitchLanguage, 
 use crate::shared::SharedData;
 use anyhow::anyhow;
 use egg::{Analysis, Pattern, Rewrite};
-use std::{fs, path::Path};
+use std::path::Path;
 
-/// Loads a JSON file containing s-expressions and builds an egraph from them.
+/// A rewrite rule for the e-graph language `F::Apply<O>`.
+pub type Rule<F, O> = Rewrite<<F as LanguageFamily>::Apply<O>, StitchAnalysis>;
+
+/// Reads a JSON file containing a list of s-expression strings.
+pub fn read_programs(path: impl AsRef<Path>) -> Vec<String> {
+    let contents = std::fs::read_to_string(path).expect("Failed to read file");
+    serde_json::from_str(&contents).expect("Failed to parse JSON")
+}
+
+/// Builds an egraph from s-expression strings and saturates it under `rules`.
 /// All programs are combined into a single term (programs A B C ...).
-/// Returns the egraph, the root e-class Id of the programs node, the
-/// minimum AST cost of that root *before* any rewrites were applied, and
-/// the original program strings as parsed from the input file.
+/// Returns the egraph, the root e-class Id of the programs node, and the
+/// minimum AST cost of that root *before* any rewrites were applied.
 /// `iter_limit` and `node_limit` cap the e-saturation iterations and egraph
 /// node count when applying rules.
-pub fn load_egraph<F: LanguageFamily, O: StitchOp>(filename: &str, rule_file: Option<&str>, only_use_dsrs_at_start: bool, weights: Weights, iter_limit: usize, node_limit: usize) -> (SharedData<F, O>, usize, Vec<String>) {
-    let contents = std::fs::read_to_string(filename).expect("Failed to read file");
-    let exprs: Vec<String> = serde_json::from_str(&contents).expect("Failed to parse JSON");
-    println!("Loaded {} programs", exprs.len());
+pub fn load_egraph<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &[Rule<F, O>], only_use_dsrs_at_start: bool, weights: Weights, iter_limit: usize, node_limit: usize) -> (SharedData<F, O>, usize) {
+    println!("Loaded {} programs", programs.len());
 
-    let (egraph_before_rules, root) = programs_to_egraph::<F::Apply<O>>(&exprs, weights);
+    let (egraph_before_rules, root) = programs_to_egraph::<F::Apply<O>>(programs, weights);
     println!("Egraph size: {}", egraph_before_rules.classes().len());
 
     let cost_before_rewrites = extract_root_size(&egraph_before_rules, root);
     println!("Weight of root node before rules: {}", cost_before_rewrites);
 
-    let rules: Vec<egg::Rewrite<F::Apply<O>, StitchAnalysis>> = match rule_file {
-        Some(rule_file) => from_file(rule_file).expect("Failed to parse rules file"),
-        None => vec![],
-    };
     println!("loaded {} rules", rules.len());
 
     let mut runner: egg::Runner<F::Apply<O>, StitchAnalysis> = egg::Runner::new(StitchAnalysis::new(weights));
-    runner = runner.with_egraph(egraph_before_rules).with_iter_limit(iter_limit).with_node_limit(node_limit).run(&rules);
+    runner = runner.with_egraph(egraph_before_rules).with_iter_limit(iter_limit).with_node_limit(node_limit).run(rules);
     runner.egraph.rebuild();
     println!("Weight of root node after rules:  {}", extract_root_size(&runner.egraph, root));
     println!("Egraph size: {}", runner.egraph.classes().len());
@@ -39,11 +41,11 @@ pub fn load_egraph<F: LanguageFamily, O: StitchOp>(filename: &str, rule_file: Op
     // fresh rule-free egraph for the search to run over.
     if only_use_dsrs_at_start {
         let programs = extract_programs::<F::Apply<O>>(&runner.egraph, root);
-        let data = egraph_from_programs::<F, O>(&programs, None, weights, iter_limit, node_limit);
+        let data = egraph_from_programs::<F, O>(&programs, &[], weights, iter_limit, node_limit);
         println!("Egraph size after dropping rules: {}", data.egraph.classes().len());
-        return (data, cost_before_rewrites, exprs);
+        return (data, cost_before_rewrites);
     }
-    (SharedData::new(runner.egraph, root), cost_before_rewrites, exprs)
+    (SharedData::new(runner.egraph, root), cost_before_rewrites)
 }
 
 /// Extracts the size-minimal program string for each child of the `programs`
@@ -60,14 +62,10 @@ pub fn extract_programs<L: StitchLanguage>(egraph: &StitchEgraph<L>, root: egg::
 /// programs are extracted as strings and fed into a clean egraph, discarding all prior
 /// equivalences. `iter_limit` and `node_limit` cap the e-saturation iterations and
 /// egraph node count when applying rules.
-pub fn egraph_from_programs<F: LanguageFamily, O: StitchOp>(programs: &[String], rule_file: Option<&str>, weights: Weights, iter_limit: usize, node_limit: usize) -> SharedData<F, O> {
+pub fn egraph_from_programs<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &[Rule<F, O>], weights: Weights, iter_limit: usize, node_limit: usize) -> SharedData<F, O> {
     let (egraph, root) = programs_to_egraph::<F::Apply<O>>(programs, weights);
-    let rules: Vec<egg::Rewrite<F::Apply<O>, StitchAnalysis>> = match rule_file {
-        Some(f) => from_file(f).expect("Failed to parse rules file"),
-        None => vec![],
-    };
     let mut runner: egg::Runner<F::Apply<O>, StitchAnalysis> = egg::Runner::new(StitchAnalysis::new(weights));
-    runner = runner.with_egraph(egraph).with_iter_limit(iter_limit).with_node_limit(node_limit).run(&rules);
+    runner = runner.with_egraph(egraph).with_iter_limit(iter_limit).with_node_limit(node_limit).run(rules);
     runner.egraph.rebuild();
     SharedData::new(runner.egraph, root)
 }
@@ -104,8 +102,7 @@ where
     A: Analysis<L>,
     P: AsRef<Path>,
 {
-    let contents = fs::read_to_string(path)?;
-    parse(&contents)
+    parse(&std::fs::read_to_string(path)?)
 }
 
 /// Parses rewrite rules from a string in `name: lhs => rhs` format. A rule may
