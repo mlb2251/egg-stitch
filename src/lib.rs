@@ -360,13 +360,18 @@ pub struct Args {
 }
 
 impl Args {
-    /// Resolves flag interactions after parsing, rejecting invalid combinations.
+    /// Resolves flag interactions after parsing, then validates the result.
     pub fn normalize(&mut self) -> anyhow::Result<()> {
         if self.allow_useless_vars {
             self.opt_useless_frozen = false;
             self.opt_useless_inline = false;
             self.opt_dominance_reuse = false;
         }
+        self.validate()
+    }
+
+    /// Rejects invalid flag values and combinations.
+    fn validate(&self) -> anyhow::Result<()> {
         // Enforce that `--var-order` requires the freeze rule (see `VarOrder`).
         // Resolve `--freeze-rule` as the search drivers do (best-first defaults on).
         let freeze_rule_on = self.freeze_rule.resolve(matches!(self.search, SearchKind::BestFirst));
