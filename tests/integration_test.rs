@@ -1,8 +1,9 @@
 use clap::Parser;
 use egg_stitch::{
     Args, best_first, io,
-    lang::{LambdaCalc, LanguageFamily, Op, OpChildren, OpDB, Weights},
+    lang::{LambdaCalc, LanguageFamily, Op, OpChildren, OpDB, StitchOp, Weights},
     pattern::PatternRecExpr,
+    shared::SharedData,
     smc,
 };
 use rand::SeedableRng;
@@ -11,25 +12,31 @@ use rand::rngs::StdRng;
 const INPUT: &str = "data/domains/cogsci/dials.json";
 const RULES: &str = "data/domains/cogsci/dials.rewrites";
 
+/// Loads the corpus and rules files named by `args`.
+fn load<F: LanguageFamily, O: StitchOp>(args: &Args) -> SharedData<F, O> {
+    let rules = args.rules.as_ref().map_or(vec![], |path| io::from_file(path).expect("parse rules"));
+    io::load_egraph::<F, O>(&io::read_programs(&args.input), &rules, args.only_use_dsrs_at_start, Weights::default(), args.iter_limit, args.node_limit).0
+}
+
 fn run(args: &Args) -> smc::SmcResult<OpChildren, Op> {
-    let (data, _, _) = io::load_egraph::<OpChildren, Op>(&args.input, args.rules.as_deref(), args.only_use_dsrs_at_start, Weights::default(), args.iter_limit, args.node_limit);
+    let data = load::<OpChildren, Op>(args);
     let mut rng = StdRng::seed_from_u64(args.seed.unwrap_or(0));
     smc::smc(data, args, &mut rng)
 }
 
 fn run_lambda_calc(args: &Args) -> smc::SmcResult<LambdaCalc, OpDB<Op>> {
-    let (data, _, _) = io::load_egraph::<LambdaCalc, OpDB<Op>>(&args.input, args.rules.as_deref(), args.only_use_dsrs_at_start, Weights::default(), args.iter_limit, args.node_limit);
+    let data = load::<LambdaCalc, OpDB<Op>>(args);
     let mut rng = StdRng::seed_from_u64(args.seed.unwrap_or(0));
     smc::smc(data, args, &mut rng)
 }
 
 fn run_best_first(args: &Args) -> best_first::BestFirstResult<OpChildren, Op> {
-    let (data, _, _) = io::load_egraph::<OpChildren, Op>(&args.input, args.rules.as_deref(), args.only_use_dsrs_at_start, Weights::default(), args.iter_limit, args.node_limit);
+    let data = load::<OpChildren, Op>(args);
     best_first::best_first(data, args)
 }
 
 fn run_best_first_lambda_calc(args: &Args) -> best_first::BestFirstResult<LambdaCalc, OpDB<Op>> {
-    let (data, _, _) = io::load_egraph::<LambdaCalc, OpDB<Op>>(&args.input, args.rules.as_deref(), args.only_use_dsrs_at_start, Weights::default(), args.iter_limit, args.node_limit);
+    let data = load::<LambdaCalc, OpDB<Op>>(args);
     best_first::best_first(data, args)
 }
 

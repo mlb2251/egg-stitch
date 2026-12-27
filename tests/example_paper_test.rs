@@ -36,8 +36,8 @@ fn total_size(programs: &[String]) -> usize {
 /// Saturates `programs` under the real ruleset (bounded iter-limit) and returns
 /// each program's size-minimal extraction.
 fn minimal_terms(programs: &[String]) -> Vec<String> {
-    let rules = format!("{DIR}/rules.rewrites");
-    let data = io::egraph_from_programs::<OpChildren, Op>(programs, Some(&rules), Weights::default(), 4, 200_000);
+    let rules = io::from_file(format!("{DIR}/rules.rewrites")).expect("parse rules");
+    let data = io::egraph_from_programs::<OpChildren, Op>(programs, &rules, Weights::default(), 4, 200_000);
     io::extract_programs(&data.egraph, data.root)
 }
 
@@ -90,9 +90,9 @@ fn a_and_b_are_equivalent_under_the_rewrites() {
     let a = load_corpus("corpus_a.json");
     let b = load_corpus("corpus_b.json");
     assert_eq!(a.len(), b.len(), "corpora must align program-for-program");
-    let rules = format!("{DIR}/rules.rewrites");
+    let rules = io::from_file(format!("{DIR}/rules.rewrites")).expect("parse rules");
     for (ai, bi) in a.iter().zip(&b) {
-        let data = io::egraph_from_programs::<OpChildren, Op>(&[ai.clone(), bi.clone()], Some(&rules), Weights::default(), 4, 200_000);
+        let data = io::egraph_from_programs::<OpChildren, Op>(&[ai.clone(), bi.clone()], &rules, Weights::default(), 4, 200_000);
         let eg = &data.egraph;
         let programs = eg[data.root].nodes.iter().find(|n| n.is_programs_node()).expect("root has a programs node");
         let (ca, cb) = (eg.find(programs.children()[0]), eg.find(programs.children()[1]));
