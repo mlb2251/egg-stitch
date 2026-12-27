@@ -63,6 +63,6 @@ impl LowerBoundPruner {
 
     /// Prints the stats line shown in the `STATS` block of each search driver.
     pub fn print_stats(&self) {
-        println!("{} {} {}", "lower-bound hits:".dimmed(), self.hits.to_string().bold(), format!("(time: {:.3}s)", self.time.as_secs_f64()).dimmed());
+        log::info!("{} {} {}", "lower-bound hits:".dimmed(), self.hits.to_string().bold(), format!("(time: {:.3}s)", self.time.as_secs_f64()).dimmed());
     }
 }

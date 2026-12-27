@@ -1,8 +1,9 @@
 use clap::Parser;
-use egg_stitch::{Args, run::run};
+use egg_stitch::{Args, logging::log_to_stdout, run::run};
 
 /// Runs the search described by the command line, writing JSON to `--output` if given.
 fn main() {
+    log_to_stdout();
     let mut args = Args::parse();
     args.normalize();
     let result = run(&args);

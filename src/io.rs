@@ -20,21 +20,21 @@ pub fn read_programs(path: impl AsRef<Path>) -> Vec<String> {
 /// `iter_limit` and `node_limit` cap the e-saturation iterations and egraph
 /// node count when applying rules.
 pub fn load_egraph<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &[Rule<F, O>], only_use_dsrs_at_start: bool, weights: Weights, iter_limit: usize, node_limit: usize) -> (SharedData<F, O>, usize) {
-    println!("Loaded {} programs", programs.len());
+    log::info!("Loaded {} programs", programs.len());
 
     let (egraph_before_rules, root) = programs_to_egraph::<F::Apply<O>>(programs, weights);
-    println!("Egraph size: {}", egraph_before_rules.classes().len());
+    log::info!("Egraph size: {}", egraph_before_rules.classes().len());
 
     let cost_before_rewrites = extract_root_size(&egraph_before_rules, root);
-    println!("Weight of root node before rules: {}", cost_before_rewrites);
+    log::info!("Weight of root node before rules: {}", cost_before_rewrites);
 
-    println!("loaded {} rules", rules.len());
+    log::info!("loaded {} rules", rules.len());
 
     let mut runner: egg::Runner<F::Apply<O>, StitchAnalysis> = egg::Runner::new(StitchAnalysis::new(weights));
     runner = runner.with_egraph(egraph_before_rules).with_iter_limit(iter_limit).with_node_limit(node_limit).run(rules);
     runner.egraph.rebuild();
-    println!("Weight of root node after rules:  {}", extract_root_size(&runner.egraph, root));
-    println!("Egraph size: {}", runner.egraph.classes().len());
+    log::info!("Weight of root node after rules:  {}", extract_root_size(&runner.egraph, root));
+    log::info!("Egraph size: {}", runner.egraph.classes().len());
 
     // With `--only-use-dsrs-at-start`, the rules only serve to find a better
     // initial representation: extract the normalized min-term and rebuild a
@@ -42,7 +42,7 @@ pub fn load_egraph<F: LanguageFamily, O: StitchOp>(programs: &[String], rules: &
     if only_use_dsrs_at_start {
         let programs = extract_programs::<F::Apply<O>>(&runner.egraph, root);
         let data = egraph_from_programs::<F, O>(&programs, &[], weights, iter_limit, node_limit);
-        println!("Egraph size after dropping rules: {}", data.egraph.classes().len());
+        log::info!("Egraph size after dropping rules: {}", data.egraph.classes().len());
         return (data, cost_before_rewrites);
     }
     (SharedData::new(runner.egraph, root), cost_before_rewrites)

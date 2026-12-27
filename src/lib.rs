@@ -430,7 +430,7 @@ pub fn multiple_step_search<F: LanguageFamily, O: StitchOp>(data: shared::Shared
     let mut summary: Vec<(String, usize, usize, String)> = Vec::new();
 
     let seed = args.seed.unwrap_or_else(|| rand::rng().random());
-    println!("{} {}", "rng seed:".dimmed(), seed.to_string().bold());
+    log::info!("{} {}", "rng seed:".dimmed(), seed.to_string().bold());
     let mut rng = StdRng::seed_from_u64(seed);
 
     // Pick the first `fn_N` name that doesn't collide with any leaf already
@@ -529,16 +529,16 @@ pub fn multiple_step_search<F: LanguageFamily, O: StitchOp>(data: shared::Shared
         let cost_w = summary.iter().map(|(_, c, ..)| c.to_string().len()).max().unwrap_or(0).max(original_size.to_string().len());
         let ratio_w = summary.iter().map(|(_, c, ..)| format!("{:.2}x", original_size as f64 / *c as f64).len()).max().unwrap_or(0);
         let match_w = summary.iter().map(|(.., m, _)| m.to_string().len()).max().unwrap_or(0);
-        println!("\n{}", "═══ LIBRARY SUMMARY ═══".green().bold());
-        println!("{} {}", "initial cost:".dimmed(), format!("{:>cost_w$}", original_size).bold());
+        log::info!("\n{}", "═══ LIBRARY SUMMARY ═══".green().bold());
+        log::info!("{} {}", "initial cost:".dimmed(), format!("{:>cost_w$}", original_size).bold());
         for (name, cost, matches, body) in &summary {
             let ratio = original_size as f64 / *cost as f64;
             let name_s = format!("{:<name_w$}", format!("{name}:"));
             let cost_s = format!("{cost:>cost_w$}");
             let ratio_s = format!("{:>ratio_w$}", format!("{ratio:.2}x"));
             let match_s = format!("{matches:>match_w$}");
-            println!("  {} cost {}  cumulative {}  matches {}", name_s.cyan().bold(), cost_s.dimmed(), ratio_s.green().bold(), match_s.bold(),);
-            println!("    {}", body.dimmed());
+            log::info!("  {} cost {}  cumulative {}  matches {}", name_s.cyan().bold(), cost_s.dimmed(), ratio_s.green().bold(), match_s.bold(),);
+            log::info!("    {}", body.dimmed());
         }
     }
 

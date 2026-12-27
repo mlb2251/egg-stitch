@@ -187,7 +187,7 @@ impl<'a, F: LanguageFamily, O: StitchOp> SmcSearchData<'a, F, O> {
             // particles through, so skip the prefix-best update — only the
             // exact-match exit promotes a particle to `best`.
             if self.shared.follow.is_none() && arity <= max_arity && !(no_zero_arity && arity == 0) && cost < cost_to_beat && (self.args.allow_useless_vars || !s.has_useless_var(&self.shared)) {
-                println!("{} {} {}", format!("[iteration {}]", step).yellow().bold(), format!("new best: {}", cost).green().bold(), s.pattern.to_string().cyan());
+                log::info!("{} {} {}", format!("[iteration {}]", step).yellow().bold(), format!("new best: {}", cost).green().bold(), s.pattern.to_string().cyan());
                 self.record_best(step, cost, SearchStateWithCostSelection { state: s.clone(), selection });
             }
             costs.push(cost);
@@ -224,7 +224,7 @@ impl<'a, F: LanguageFamily, O: StitchOp> SmcSearchData<'a, F, O> {
         let counts = sample_counts_normalized(&weights, num_particles, self.rng);
 
         if self.args.verbose || self.args.verbose_match_structure {
-            println!("{}", format!("Step {}: resampled all particles", step).dimmed());
+            log::info!("{}", format!("Step {}: resampled all particles", step).dimmed());
             let resample_weights: Vec<f64> = counts.iter().map(|&c| c as f64 / num_particles as f64).collect();
             print_top_particles(&expanded, &resample_weights, &self.shared, self.original_size, self.args.verbose_match_structure, |i| costs[i]);
         }
@@ -326,7 +326,7 @@ impl<'a, F: LanguageFamily, O: StitchOp> SmcSearchData<'a, F, O> {
 /// only accumulate over the parents that actually reached t_j'.
 pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>, args: &crate::Args, rng: &mut StdRng) -> SmcResult<F, O> {
     let (shared, cost_cache, original_size) = setup_search(data, args);
-    println!("{} {}", "original size of egraph:".dimmed(), original_size.to_string().bold());
+    log::info!("{} {}", "original size of egraph:".dimmed(), original_size.to_string().bold());
 
     let num_particles = args.num_particles;
     let num_steps = args.num_steps.expect("--num-steps is required for SMC search");
@@ -367,7 +367,7 @@ pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>
             && original_size as f64 / *cost as f64 >= limit
         {
             steps_run = step + 1;
-            println!("{}", format!("reached compression limit {:.3}", limit).yellow());
+            log::info!("{}", format!("reached compression limit {:.3}", limit).yellow());
             break;
         }
 
@@ -377,7 +377,7 @@ pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>
         // `break` / `steps_run` / logging.
         if let Some(ref follow) = search.shared.follow {
             if !apply_follow_constraint(&expanded, &mut pruned, follow) {
-                println!("{}", "No particles match the follow pattern".red().bold());
+                log::info!("{}", "No particles match the follow pattern".red().bold());
             }
             // If any surviving particle is alpha-equivalent to the follow target,
             // the search has reached the goal — pick the cheapest such particle
@@ -386,7 +386,7 @@ pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>
             // takes `&mut search`.
             let exact = (0..expanded.len()).filter(|&i| !pruned[i] && crate::follow::matches_follow_serialized(&expanded[i], follow, &search.shared.egraph)).map(|i| (i, costs[i])).min_by_key(|&(_, c)| c);
             if let Some((index, cost)) = exact {
-                println!("{} {} {}", format!("[iteration {}]", step).yellow().bold(), format!("follow exact match: {}", cost).green().bold(), expanded[index].pattern.to_string().cyan());
+                log::info!("{} {} {}", format!("[iteration {}]", step).yellow().bold(), format!("follow exact match: {}", cost).green().bold(), expanded[index].pattern.to_string().cyan());
                 // Re-derive the selection for this particle: we didn't keep
                 // selections in `costs`, and exact-match fires at most once.
                 let selection = compute_cost_and_select(&search.shared.egraph, search.shared.root, &cost_cache, &mut scratch, &expanded[index], search.shared.check_slow);
@@ -407,7 +407,7 @@ pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>
 
         if weights.iter().sum::<f64>() == 0.0 {
             steps_run = step + 1;
-            println!("{}", "all particles died, stopping".red().bold());
+            log::info!("{}", "all particles died, stopping".red().bold());
             break;
         }
         // `--follow` mode has no cost objective (the prefix filter lets cheaper
@@ -419,12 +419,12 @@ pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>
         // no-improvement steps, per the CLI help.
         if search.shared.follow.is_none() && (step as i64) - (search.last_improvement_step() as i64) >= dead_runs as i64 {
             steps_run = step + 1;
-            println!("{}", format!("no progress in {} steps, stopping at {}", dead_runs, step).yellow());
+            log::info!("{}", format!("no progress in {} steps, stopping at {}", dead_runs, step).yellow());
             break;
         }
 
         if verbose || args.verbose_match_structure {
-            println!("{}", format!("Step {}: expanded all particles", step).dimmed());
+            log::info!("{}", format!("Step {}: expanded all particles", step).dimmed());
             print_top_particles(&expanded, &weights, &search.shared, original_size, args.verbose_match_structure, |i| costs[i]);
         }
 
@@ -432,22 +432,22 @@ pub fn smc<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>
         steps_run = step + 1;
     }
 
-    println!("\n{}", "═══ STATS ═══".blue().bold());
-    println!("{} {}", "dominance hits:".dimmed(), dominance_hits.to_string().bold());
-    println!("{} {}", "useless-inline hits:".dimmed(), useless_inline_hits.to_string().bold());
+    log::info!("\n{}", "═══ STATS ═══".blue().bold());
+    log::info!("{} {}", "dominance hits:".dimmed(), dominance_hits.to_string().bold());
+    log::info!("{} {}", "useless-inline hits:".dimmed(), useless_inline_hits.to_string().bold());
     lower_bound_pruner.print_stats();
 
     // Canonicalize the winner's var numbering (DFS first-appearance) before
     // output.
     search.canonicalize_best();
 
-    println!("\n{}", "═══ RESULT ═══".green().bold());
+    log::info!("\n{}", "═══ RESULT ═══".green().bold());
     if let (Some(iter), Some((cost, best))) = (search.best_found_at(), search.best().as_ref()) {
         let state = &best.state;
-        println!("{} {}", "best found at iteration:".dimmed(), iter.to_string().yellow());
-        println!("{} {}", "pattern:".dimmed(), state.pattern.to_string().cyan().bold());
-        println!("{} {}", "cost:".dimmed(), cost.to_string().green().bold());
-        println!("{} {}", "compression ratio:".dimmed(), format!("{:.2}x", original_size as f64 / *cost as f64).green().bold());
+        log::info!("{} {}", "best found at iteration:".dimmed(), iter.to_string().yellow());
+        log::info!("{} {}", "pattern:".dimmed(), state.pattern.to_string().cyan().bold());
+        log::info!("{} {}", "cost:".dimmed(), cost.to_string().green().bold());
+        log::info!("{} {}", "compression ratio:".dimmed(), format!("{:.2}x", original_size as f64 / *cost as f64).green().bold());
     }
 
     let best_found_at = search.best_found_at();

@@ -132,7 +132,7 @@ struct Node<F: LanguageFamily, O: StitchOp> {
 /// recent improvement" just means we're grinding through a less promising branch.)
 pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedData<F, O>, args: &crate::Args) -> BestFirstResult<F, O> {
     let (shared, cost_cache, original_size) = setup_search(data, args);
-    println!("{} {}", "original size of egraph:".dimmed(), original_size.to_string().bold());
+    log::info!("{} {}", "original size of egraph:".dimmed(), original_size.to_string().bold());
 
     let budget = args.num_steps;
     let time_limit = args.time_limit.map(std::time::Duration::from_secs_f64);
@@ -140,7 +140,7 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
     let no_zero_arity = args.no_zero_arity;
     // ForcedThenCost reduces to Cost when the e-graph is cost-balanced
     let strategy = if matches!(args.priority, SearchPriority::ForcedThenCost) && cost_balanced::<F, O>(&shared.egraph) {
-        println!("{}", "rules are cost-balanced: ordering by cost (forced-expansion ordering not needed)".dimmed());
+        log::info!("{}", "rules are cost-balanced: ordering by cost (forced-expansion ordering not needed)".dimmed());
         SearchPriority::Cost
     } else {
         args.priority
@@ -195,13 +195,13 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
         if let Some(b) = budget
             && num_expansions >= b
         {
-            println!("{}", format!("reached expansion budget {}", b).yellow());
+            log::info!("{}", format!("reached expansion budget {}", b).yellow());
             break;
         }
         if let Some(limit) = time_limit
             && search_start.elapsed() >= limit
         {
-            println!("{}", format!("reached time limit {:.3}s", limit.as_secs_f64()).yellow());
+            log::info!("{}", format!("reached time limit {:.3}s", limit.as_secs_f64()).yellow());
             break;
         }
         let Some(Reverse((_prio, node_id))) = heap.pop() else {
@@ -220,7 +220,7 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
             let tag = format!("[expansion {}]", num_expansions);
             let pat = nodes[node_id].state.pattern.to_string();
             if args.verbose {
-                println!("{} {} {}", tag.dimmed(), "expanding:".dimmed(), pat.clone().cyan());
+                log::info!("{} {} {}", tag.dimmed(), "expanding:".dimmed(), pat.clone().cyan());
             }
             if args.verbose_match_structure {
                 crate::logging::print_match_structure(&nodes[node_id].state.matches, 10);
@@ -230,7 +230,7 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
                     Some((e, root)) => format!("[forced-expansion={} @root={}]", e, nodes[node_id].state.min_term(&shared, root)),
                     None => "[forced-expansion=- (no in-extraction root)]".to_string(),
                 };
-                println!("{} {} {}", tag.dimmed(), pat.cyan(), forced_str.yellow());
+                log::info!("{} {} {}", tag.dimmed(), pat.cyan(), forced_str.yellow());
             }
         }
 
@@ -323,7 +323,7 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
             // budget-exhaustion behaviour is used.
             if arity <= max_arity && !(no_zero_arity && arity == 0) && child_cost < cost_to_beat && (args.allow_useless_vars || !child_state.has_useless_var(&shared)) {
                 let elapsed = search_start.elapsed().as_secs_f64();
-                println!(
+                log::info!(
                     "{} {} {} {}",
                     format!("[expansion {}]", num_expansions).yellow().bold(),
                     format!("new best: {}", child_cost).green().bold(),
@@ -371,7 +371,7 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
 
             if exact_follow_hit {
                 let elapsed = search_start.elapsed().as_secs_f64();
-                println!(
+                log::info!(
                     "{} {} {} {}",
                     format!("[expansion {}]", num_expansions).yellow().bold(),
                     format!("follow exact match: {}", child_cost).green().bold(),
@@ -385,7 +385,7 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
             }
 
             if hit_compression_limit {
-                println!("{}", format!("reached compression limit {:.3}", args.compression_limit.unwrap_or(0.0)).yellow());
+                log::info!("{}", format!("reached compression limit {:.3}", args.compression_limit.unwrap_or(0.0)).yellow());
                 num_expansions += 1;
                 break 'search;
             }
@@ -395,22 +395,22 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
     }
 
     let total_elapsed = search_start.elapsed();
-    println!("\n{}", "═══ STATS ═══".blue().bold());
-    println!("{} {}", "expansions:".dimmed(), num_expansions.to_string().bold());
-    println!("{} {}", "nodes created:".dimmed(), nodes.len().to_string().bold());
-    println!("{} {}", "heap size at end:".dimmed(), heap.len().to_string().bold());
+    log::info!("\n{}", "═══ STATS ═══".blue().bold());
+    log::info!("{} {}", "expansions:".dimmed(), num_expansions.to_string().bold());
+    log::info!("{} {}", "nodes created:".dimmed(), nodes.len().to_string().bold());
+    log::info!("{} {}", "heap size at end:".dimmed(), heap.len().to_string().bold());
     let (seen_len, seen_hits, seen_secs) = seen.as_ref().map_or((0, 0, 0.0), |s| (s.len(), s.hits, s.time.as_secs_f64()));
-    println!("{} {}", "seen-set size:".dimmed(), seen_len.to_string().bold());
-    println!("{} {} {}", "seen-set hits:".dimmed(), seen_hits.to_string().bold(), format!("(time: {:.3}s)", seen_secs).dimmed());
+    log::info!("{} {}", "seen-set size:".dimmed(), seen_len.to_string().bold());
+    log::info!("{} {} {}", "seen-set hits:".dimmed(), seen_hits.to_string().bold(), format!("(time: {:.3}s)", seen_secs).dimmed());
     let (fp_len, fp_hits, fp_skips, fp_capped, fp_secs) = footprints.as_ref().map_or((0, 0, 0, 0, 0.0), |f| (f.len(), f.hits, f.proxy_skips, f.capped, f.time.as_secs_f64()));
-    println!("{} {}", "footprint-set size:".dimmed(), fp_len.to_string().bold());
-    println!("{} {} {}", "footprint-set hits:".dimmed(), fp_hits.to_string().bold(), format!("(proxy-skips: {}, capped: {}, time: {:.3}s)", fp_skips, fp_capped, fp_secs).dimmed());
-    println!("{} {}", "dominance hits:".dimmed(), dominance_hits.to_string().bold());
+    log::info!("{} {}", "footprint-set size:".dimmed(), fp_len.to_string().bold());
+    log::info!("{} {} {}", "footprint-set hits:".dimmed(), fp_hits.to_string().bold(), format!("(proxy-skips: {}, capped: {}, time: {:.3}s)", fp_skips, fp_capped, fp_secs).dimmed());
+    log::info!("{} {}", "dominance hits:".dimmed(), dominance_hits.to_string().bold());
     lower_bound_pruner.print_stats();
-    println!("{} {}", "useless-frozen hits:".dimmed(), useless_frozen_hits.to_string().bold());
-    println!("{} {}", "useless-inline hits:".dimmed(), useless_inline_hits.to_string().bold());
-    println!("{} {} {}", "compute_cost calls:".dimmed(), cost_calls.to_string().bold(), format!("(time: {:.3}s)", cost_time.as_secs_f64()).dimmed());
-    println!("{} {}", "total search time:".dimmed(), format!("{:.3}s", total_elapsed.as_secs_f64()).bold());
+    log::info!("{} {}", "useless-frozen hits:".dimmed(), useless_frozen_hits.to_string().bold());
+    log::info!("{} {}", "useless-inline hits:".dimmed(), useless_inline_hits.to_string().bold());
+    log::info!("{} {} {}", "compute_cost calls:".dimmed(), cost_calls.to_string().bold(), format!("(time: {:.3}s)", cost_time.as_secs_f64()).dimmed());
+    log::info!("{} {}", "total search time:".dimmed(), format!("{:.3}s", total_elapsed.as_secs_f64()).bold());
 
     // Canonicalize the winner's var numbering (DFS first-appearance) before it's
     // handed off for output/rewrite.
@@ -420,12 +420,12 @@ pub fn best_first<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedDat
         (cost, pair)
     });
 
-    println!("\n{}", "═══ RESULT ═══".green().bold());
+    log::info!("\n{}", "═══ RESULT ═══".green().bold());
     if let (Some(iter), Some((cost, pair))) = (best_found_at, best_pair.as_ref()) {
-        println!("{} {}", "best found at expansion:".dimmed(), iter.to_string().yellow());
-        println!("{} {}", "pattern:".dimmed(), pair.state.pattern.to_string().cyan().bold());
-        println!("{} {}", "cost:".dimmed(), cost.to_string().green().bold());
-        println!("{} {}", "compression ratio:".dimmed(), format!("{:.2}x", original_size as f64 / *cost as f64).green().bold());
+        log::info!("{} {}", "best found at expansion:".dimmed(), iter.to_string().yellow());
+        log::info!("{} {}", "pattern:".dimmed(), pair.state.pattern.to_string().cyan().bold());
+        log::info!("{} {}", "cost:".dimmed(), cost.to_string().green().bold());
+        log::info!("{} {}", "compression ratio:".dimmed(), format!("{:.2}x", original_size as f64 / *cost as f64).green().bold());
     }
 
     BestFirstResult {
