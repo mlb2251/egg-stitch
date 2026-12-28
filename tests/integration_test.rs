@@ -15,7 +15,9 @@ const RULES: &str = "data/domains/cogsci/dials.rewrites";
 /// Loads the corpus and rules files named by `args`.
 fn load<F: LanguageFamily, O: StitchOp>(args: &Args) -> SharedData<F, O> {
     let rules = args.rules.as_ref().map_or(vec![], |path| io::from_file(path).expect("parse rules"));
-    io::load_egraph::<F, O>(&io::read_programs(&args.input), &rules, args.only_use_dsrs_at_start, Weights::default(), args.iter_limit, args.node_limit).0
+    io::load_egraph::<F, O>(&io::read_programs(&args.input).expect("read programs"), &rules, args.only_use_dsrs_at_start, Weights::default(), args.iter_limit, args.node_limit)
+        .expect("load egraph")
+        .0
 }
 
 fn run(args: &Args) -> smc::SmcResult<OpChildren, Op> {

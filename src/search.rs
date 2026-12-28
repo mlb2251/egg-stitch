@@ -999,13 +999,6 @@ pub fn setup_search<F: LanguageFamily, O: StitchOp>(data: crate::shared::SharedD
     let crate::shared::SharedData { egraph, root } = data;
     let shift_clamp = crate::shift_equal::shift_clamp(&egraph);
     let eclass_shapes = compute_eclass_shapes::<F, O>(&egraph);
-    // Require decompose_min_rows <= cap: the cap prunes factors over `cap` rows,
-    // so each must first have had a chance to decompose — else a benign
-    // independent product in `(cap, decompose_min_rows)` rows is pruned as a
-    // fake blowup.
-    if let Some(cap) = args.max_match_set {
-        assert!(args.decompose_min_rows <= cap, "--decompose-min-rows ({}) must be <= --max-match-set ({cap}); otherwise the cap prunes un-decomposed factors", args.decompose_min_rows);
-    }
     let shared = SharedSearchData {
         egraph,
         root,
