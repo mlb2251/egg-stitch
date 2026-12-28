@@ -3,6 +3,10 @@
 Python bindings for [egg-stitch](https://github.com/mlb2251/egg-stitch), which
 learns reusable abstractions from a corpus of programs, modulo rewrite rules.
 
+```
+pip install estitch
+```
+
 ```python
 import estitch
 
@@ -18,9 +22,3 @@ print(result["rewritten_programs"])
 Rewrite rules are given one per string, as `rules=["add-comm: (+ ?a ?b) => (+ ?b ?a)"]`.
 Every other keyword argument is an `egg-stitch` command-line flag, with
 underscores in place of dashes.
-
-To install from a checkout, with a Rust toolchain available:
-
-```
-pip install ./python
-```

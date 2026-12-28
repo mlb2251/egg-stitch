@@ -5,6 +5,10 @@
 # Python package
 
 The search can be called from Python as `estitch`; see [python/README.md](python/README.md).
+To install it from a checkout, with a Rust toolchain available:
+```
+pip install ./python
+```
 
 # Key commands
 
