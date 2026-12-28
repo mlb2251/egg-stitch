@@ -18,7 +18,8 @@ def compress(
     command-line flags with underscores, e.g. ``num_abstractions=3`` or
     ``roll_over=True``; None and False leave a flag unset.
 
-    Returns the contents of the JSON file the command line writes to --output.
+    Returns the contents of the JSON file the command line writes to --output,
+    whose main entries are described in the README.
     Raises ValueError on invalid input.
     """
     if isinstance(programs, str) or isinstance(rules, str):
@@ -33,4 +34,7 @@ def compress(
             flags.append(flag)
         elif value is not None and value is not False:
             flags.append(f"{flag}={value}")
-    return json.loads(_core.compress(list(programs), "\n".join(rules), flags))
+    result = json.loads(_core.compress(list(programs), "\n".join(rules), flags))
+    # The JSON omits an empty library.
+    result.setdefault("library", [])
+    return result

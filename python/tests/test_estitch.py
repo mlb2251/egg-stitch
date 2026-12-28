@@ -18,7 +18,7 @@ def test_compress_finds_an_abstraction():
 
 def test_options_reach_the_search():
     result = estitch.compress(PROGRAMS, search="best-first", num_abstractions=0)
-    assert "library" not in result
+    assert result["library"] == []
     result = estitch.compress(
         PROGRAMS, search="smc", num_steps=20, num_particles=100, temperature=10.0, seed=0
     )
