@@ -2,6 +2,14 @@
 
 > **Note:** The experiment runner (`expts/`, `run.py`) and visualization tools (`viz/`) were vibe-coded and have not been carefully reviewed. Use at your own risk.
 
+# Python package
+
+The search can be called from Python as `estitch`; see [python/README.md](python/README.md).
+To install it from a checkout, with a Rust toolchain available:
+```
+pip install ./python
+```
+
 # Key commands
 
 Install the Python dependencies for the experiment/plotting scripts with:
