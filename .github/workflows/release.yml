@@ -1,0 +1,81 @@
+name: Release estitch
+
+on:
+  push:
+    tags: ["estitch-v*"]
+  # Builds and tests everything without publishing.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - python/**
+      - Cargo.toml
+      - Cargo.lock
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          manylinux: auto
+          args: --release --locked --manifest-path python/Cargo.toml --out dist
+      - name: test the wheel
+        shell: bash
+        run: |
+          pip install pytest dist/*.whl
+          pytest python/tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}
+          path: dist
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --manifest-path python/Cargo.toml --out dist
+      - name: test building from the sdist
+        run: |
+          tar -xzOf dist/*.tar.gz --wildcards '*/Cargo.lock' | grep -q 'git+https://github.com/mlb2251/egg'
+          pip install pytest dist/*.tar.gz
+          pytest python/tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-sdist
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    needs: [wheels, sdist]
+    if: startsWith(github.ref, 'refs/tags/estitch-v')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - name: check that the tag matches the package version
+        run: test -f "dist/estitch-${GITHUB_REF_NAME#estitch-v}.tar.gz"
+      - uses: pypa/gh-action-pypi-publish@release/v1
