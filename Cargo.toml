@@ -6,6 +6,9 @@ name = "egg-stitch"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
+# Limits what goes in the estitch sdist. The test is here because cargo rejects
+# the `[[test]]` below if its file is missing.
+include = ["/src", "/LICENSE", "/tests/snapshots.rs"]
 
 [lib]
 crate-type = ["cdylib", "rlib"]

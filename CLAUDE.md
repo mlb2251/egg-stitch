@@ -54,6 +54,9 @@ maturin (`pip install ./python`). Its keyword arguments are passed through as
 CLI flags, so new `Args` fields need no changes there. Test with
 `pytest python/tests`.
 
+To release to PyPI, bump `version` in `python/Cargo.toml` and `Cargo.lock`, merge,
+then push a matching `estitch-vX.Y.Z` tag (`.github/workflows/release.yml`).
+
 ## Testing
 
 ### Snapshot (bless/check) suite
