@@ -3,6 +3,11 @@
 Python bindings for [egg-stitch](https://github.com/mlb2251/egg-stitch), which
 learns reusable abstractions from a corpus of programs, modulo rewrite rules.
 
+The algorithm is described in
+[E-Stitch: Top-Down Library Learning with E-Graphs](https://kavigupta.org/resources/2026-12-04/camera-ready-2026-11-30-2142-full.pdf)
+(Kavi Gupta, Maddy Bowers and Armando Solar-Lezama, POPL 2027).
+An [artifact](https://doi.org/10.5281/zenodo.23253829) reproduces the paper's results.
+
 ```
 pip install estitch
 ```
