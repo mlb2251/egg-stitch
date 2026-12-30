@@ -1,10 +1,13 @@
 """Assembles the website in site/dist. Needs `make wasm` and `npm ci` to have been run."""
 
 import html
+import io
 import json
+import keyword
 import re
 import shutil
 import subprocess
+import tokenize
 from pathlib import Path
 from string import Template
 
@@ -56,6 +59,28 @@ def examples():
     ]
 
 
+def highlight_python(source):
+    """HTML for Python source, with its keywords, strings, numbers and calls marked."""
+    starts = [0]
+    for line in source.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+    parts, at = [], 0
+    for token, following in zip(tokens, tokens[1:]):
+        if token.type == tokenize.NAME and keyword.iskeyword(token.string):
+            kind = "py-keyword"
+        elif token.type == tokenize.NAME and following.string == "(":
+            kind = "py-call"
+        else:
+            kind = {tokenize.STRING: "py-string", tokenize.NUMBER: "py-number"}.get(token.type)
+        if kind:
+            start = starts[token.start[0] - 1] + token.start[1]
+            end = starts[token.end[0] - 1] + token.end[1]
+            parts += [html.escape(source[at:start]), f'<span class="{kind}">{html.escape(source[start:end])}</span>']
+            at = end
+    return "".join(parts) + html.escape(source[at:])
+
+
 def main():
     """Writes the site to DIST."""
     pkg = ROOT / "wasm" / "pkg"
@@ -63,7 +88,7 @@ def main():
         raise SystemExit("wasm/pkg is missing: run `make wasm` first")
     (DIST / "pkg").mkdir(parents=True, exist_ok=True)
     page = Template((SITE / "index.html").read_text())
-    quickstart = html.escape((SITE / "quickstart.py").read_text().strip())
+    quickstart = highlight_python((SITE / "quickstart.py").read_text().strip())
     (DIST / "index.html").write_text(page.substitute(quickstart=quickstart))
     (DIST / "examples.json").write_text(json.dumps(examples()))
     for path in [SITE / name for name in ("style.css", "preview.png", "demo.js", "molecules.js", "syntax.js", "terms.js", "worker.js")] + [ROOT / "wasm" / "estitch.js"]:
