@@ -94,8 +94,8 @@ function drawPrograms(molecules) {
   const draw = {
     drawings: drawingSvg,
     molecules: (term, i) => {
-      const graph = graphOf(readMolecule(term, () => 0));
-      if (molecules) copyInstances(graphOf(molecules.programs[i], molecules.library), graph);
+      const graph = graphOf(readMolecule(term, () => 0), new Map(), false);
+      if (molecules) copyInstances(graphOf(molecules.programs[i], molecules.library, true), graph);
       return moleculeSvg(graph);
     },
   }[example.pictures];
@@ -150,13 +150,13 @@ function showResult(result) {
     }
     const text = definition(name, arity);
     const node = element("div", "definition", element("code", "", text, termNode(shortTerm(molecules.library.get(name)), width, text.length)));
-    node.insertAdjacentHTML("beforeend", moleculeSvg(graphOf(molecules.library.get(name))) ?? "");
+    node.insertAdjacentHTML("beforeend", moleculeSvg(graphOf(molecules.library.get(name), molecules.library, false)) ?? "");
     return node;
   });
   const rewritten = result.rewritten_programs.map((program, i) => {
     if (!molecules) return row(i, null, termNode(parse(program), width));
     const molecule = molecules.programs[i];
-    const svg = i < MAX_PICTURES ? moleculeSvg(graphOf(molecule)) : null;
+    const svg = i < MAX_PICTURES ? moleculeSvg(graphOf(molecule, molecules.library, false)) : null;
     return row(i, svg, termNode(shortTerm(molecule), svg ? Math.min(width, 36) : width));
   });
   const { initial_cost: before, final_cost: after } = result;

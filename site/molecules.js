@@ -78,12 +78,29 @@ class Graph {
   }
 }
 
+/** The order of the bond to a molecule from its parent. */
+function bondOrder(molecule, library) {
+  return "call" in molecule ? bondOrder(library.get(molecule.call), library) : (molecule.order ?? 1);
+}
+
+/** The order of the bond to the atom whose element is the given hole, if there is one. */
+function elementBondOrder(body, hole, library) {
+  if (body.element?.hole === hole) return body.order;
+  for (const [i, part] of (body.neighbours ?? body.args ?? []).entries()) {
+    const order =
+      "call" in body && part.hole === hole
+        ? elementBondOrder(library.get(body.call), i, library)
+        : elementBondOrder(part, hole, library);
+    if (order !== undefined) return order;
+  }
+}
+
 /**
- * Builds the graph of a molecule. Calls become single nodes or, if `library`
- * (from names to bodies) is given, the atoms they stand for, tagged with the
- * call's id.
+ * Builds the graph of a molecule. `library` maps the names of abstractions to
+ * their bodies. Calls become single nodes or, if `expand` is set, the atoms they
+ * stand for, tagged with the call's id.
  */
-export function graphOf(molecule, library) {
+export function graphOf(molecule, library, expand) {
   const graph = new Graph();
   /** Follows holes to the argument they stand for, and the scope it lives in. */
   const resolve = (part, scope) => {
@@ -95,20 +112,24 @@ export function graphOf(molecule, library) {
     const [part, scope] = resolve(unresolved, unresolvedScope);
     if ("hole" in part) return { node: graph.add(parameterName(part.hole), { variable: true }), order: 1 };
     if ("call" in part) {
-      if (library) {
+      if (expand) {
         const body = library.get(part.call);
         return build(body, { args: part.args, outer: scope, id: scope?.id ?? part.id });
       }
-      const symbols = part.args.filter((arg) => "symbol" in arg).map((arg) => arg.symbol);
-      const label = shortName(part.call) + (symbols.length > 0 ? `(${symbols.join(" ")})` : "");
-      const node = graph.add(label, { call: part.id });
-      for (const arg of part.args) if (!("symbol" in arg)) attach(node, arg, scope);
-      return { node, order: part.order ?? 1 };
+      const node = graph.add(shortName(part.call), { call: part.id });
+      part.args.forEach((arg, i) => {
+        if (!("symbol" in arg)) return attach(node, arg, scope);
+        // The root of a molecule has order 0, but here it is bonded to the call.
+        const order = elementBondOrder(library.get(part.call), i, library) || 1;
+        graph.connect(node, graph.add(arg.symbol, {}), order);
+      });
+      return { node, order: bondOrder(part, library) };
     }
     if ("symbol" in part) throw new Error("not a molecule");
-    const [element] = resolve(part.element, scope);
+    // An element passed as an argument belongs to the caller.
+    const [element, owner] = resolve(part.element, scope);
     const label = element.symbol ?? parameterName(element.hole);
-    const node = graph.add(label, { atom: true, instance: scope?.id });
+    const node = graph.add(label, { atom: true, instance: owner?.id });
     for (const neighbour of part.neighbours) attach(node, neighbour, scope);
     return { node, order: part.order };
   };
