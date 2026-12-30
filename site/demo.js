@@ -5,7 +5,8 @@ import { drawingSvg, element, termNode } from "./terms.js";
 
 const $ = (id) => document.getElementById(id);
 
-const STORAGE_KEY = "estitch-demo";
+const EDITS_KEY = "estitch-demo";
+const EXAMPLE_KEY = "estitch-demo-example";
 // About what fits in the programs box without wrapping.
 const INPUT_WIDTH = 40;
 const MAX_PICTURES = 24;
@@ -177,14 +178,26 @@ const originalInputs = ({ programs, rules }) => ({
   count: "1",
 });
 
-/** Edited inputs by example name, kept across visits where the browser allows it. */
-const edits = (() => {
+/** Reads a stored value, or null if there is none. */
+function load(key) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+    return JSON.parse(localStorage.getItem(key));
   } catch {
-    return {};
+    return null;
   }
-})();
+}
+
+/** Stores a value across visits, where the browser allows it. */
+function store(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage is full or disabled; the page still works until it closes.
+  }
+}
+
+/** Edited inputs by example name. */
+const edits = load(EDITS_KEY) ?? {};
 
 /** Remembers the current inputs under the chosen example. */
 function save() {
@@ -197,11 +210,7 @@ function save() {
   const original = originalInputs(example);
   if (Object.keys(original).every((key) => inputs[key] === original[key])) delete edits[example.name];
   else edits[example.name] = inputs;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
-  } catch {
-    // Storage is full or disabled; the edits still last until the page closes.
-  }
+  store(EDITS_KEY, edits);
   $("reset").disabled = !(example.name in edits);
 }
 
@@ -214,6 +223,7 @@ function editPrograms() {
 /** Shows an example, with any edits made to it, and runs it. */
 function choose(chosen) {
   example = chosen;
+  store(EXAMPLE_KEY, chosen.name);
   const inputs = edits[chosen.name] ?? originalInputs(chosen);
   programs.value = inputs.programs;
   rules.value = inputs.rules;
@@ -251,4 +261,4 @@ for (const item of examples) {
   button.addEventListener("click", () => choose(item));
   $("examples").append(button);
 }
-choose(examples[0]);
+choose(examples.find(({ name }) => name === load(EXAMPLE_KEY)) ?? examples[0]);
