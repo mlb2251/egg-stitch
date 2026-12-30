@@ -261,4 +261,5 @@ for (const item of examples) {
   button.addEventListener("click", () => choose(item));
   $("examples").append(button);
 }
-choose(examples.find(({ name }) => name === load(EXAMPLE_KEY)) ?? examples[0]);
+const named = (wanted) => examples.find(({ name }) => name === wanted);
+choose(named(load(EXAMPLE_KEY)) ?? named("Molecules"));
