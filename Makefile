@@ -12,6 +12,10 @@ site:
 	python3 site/build.py
 	python3 -m http.server --directory site/dist 8067
 
+.PHONY: deploy-site
+deploy-site:
+	site/deploy.sh
+
 # ── WASM ───────────────────────────────────────────────────────────────────────
 # Prerequisites (one-time):
 #   cargo install wasm-pack
