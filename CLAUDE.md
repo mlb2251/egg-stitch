@@ -61,16 +61,22 @@ make site            # builds, then serves http://localhost:8067
 node --test site/tests/*.test.js
 ```
 
-It is served at https://kavigupta.org/estitch/, which is the `estitch/` folder of
-`kavigupta/kavigupta.github.com` (GitHub Pages, published from `master`). Nothing deploys it
-automatically. To publish what is on `main` (needs push access to that repository):
+It is served at https://kavigupta.org/estitch/, from the `estitch/` folder of
+`kavigupta/kavigupta.github.com`. Nothing deploys it automatically. To publish what is on
+`main`, copy the built files into a clone of that repository and run its publish script:
 ```bash
 git switch main && git pull origin main
 # the WebAssembly that CI built for main, in place of `make wasm`
-rm -rf wasm/pkg
+rm -rf wasm/pkg site/dist
 gh run download "$(gh run list -w ci.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')" -n wasm-pkg -D wasm/pkg
-make deploy-site     # builds, commits to that repository and pushes; live in a few minutes
+npm ci --prefix site && python3 site/build.py
+rsync -a --delete site/dist/ ~/kavigupta.github.com/estitch/
+cd ~/kavigupta.github.com
+git status           # the publish script commits and pushes everything here
+_scripts/publishblog commit "update estitch"
 ```
+Don't push to that repository any other way: the script leaves an unpushed commit on the
+clone's `master`, and pushes from elsewhere make its next push fail.
 
 ## Testing
 
