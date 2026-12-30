@@ -1,7 +1,13 @@
+import { createEditor } from "./editor.js";
+import { programSpans, ruleSpans, splitPrograms } from "./syntax.js";
 import { drawing, element, parse, termNode } from "./terms.js";
 
 const $ = (id) => document.getElementById(id);
-const lines = (box) => box.value.split("\n").map((line) => line.trim()).filter(Boolean);
+
+const STORAGE_KEY = "estitch-demo";
+
+const programs = createEditor($("programs"), { label: "Programs", highlight: programSpans, onEdit: save });
+const rules = createEditor($("rules"), { label: "Rewrite rules", highlight: ruleSpans, onEdit: save });
 
 let worker = null;
 let running = false;
@@ -30,11 +36,16 @@ function showMessage(text, isError) {
 /** Runs the search on the current inputs, replacing any search in progress. */
 function run() {
   if (running) stop();
-  const programs = lines($("programs"));
-  if (programs.length === 0) return showMessage("Enter at least one program.", true);
+  let corpus;
+  try {
+    corpus = splitPrograms(programs.value);
+  } catch (error) {
+    return showMessage(error.message, true);
+  }
+  if (corpus.length === 0) return showMessage("Enter at least one program.", true);
   const options = {
     search: "best-first",
-    rules: $("use-rules").checked ? lines($("rules")) : [],
+    rules: $("use-rules").checked ? rules.value.split("\n") : [],
     num_abstractions: $("count").value,
   };
   worker ??= new Worker("worker.js", { type: "module" });
@@ -49,7 +60,7 @@ function run() {
     showMessage("The search could not be loaded.", true);
   };
   setRunning(true);
-  worker.postMessage({ programs, options });
+  worker.postMessage({ programs: corpus, options });
 }
 
 /** One line of a code listing. */
@@ -78,14 +89,60 @@ function showResult(result) {
   );
 }
 
-/** Fills in an example and runs it. */
+/** The inputs an example starts with. */
+const originalInputs = ({ programs, rules }) => ({
+  programs: programs.join("\n"),
+  rules: rules.join("\n"),
+  useRules: true,
+  count: "1",
+});
+
+/** Edited inputs by example name, kept across visits where the browser allows it. */
+const edits = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+})();
+
+/** Remembers the current inputs under the chosen example. */
+function save() {
+  const inputs = {
+    programs: programs.value,
+    rules: rules.value,
+    useRules: $("use-rules").checked,
+    count: $("count").value,
+  };
+  const original = originalInputs(example);
+  if (Object.keys(original).every((key) => inputs[key] === original[key])) delete edits[example.name];
+  else edits[example.name] = inputs;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
+  } catch {
+    // Storage is full or disabled; the edits still last until the page closes.
+  }
+  showEdited();
+}
+
+/** Updates what depends on whether the chosen example has been edited. */
+function showEdited() {
+  $("reset").disabled = !(example.name in edits);
+  // The molecule pictures only describe the original programs.
+  $("picture").hidden = !example.picture || programs.value !== originalInputs(example).programs;
+}
+
+/** Shows an example, with any edits made to it, and runs it. */
 function choose(chosen) {
   example = chosen;
-  $("programs").value = chosen.programs.join("\n");
-  $("rules").value = chosen.rules.join("\n");
-  $("use-rules").checked = true;
-  $("count").value = 1;
+  const inputs = edits[chosen.name] ?? originalInputs(chosen);
+  programs.value = inputs.programs;
+  rules.value = inputs.rules;
+  $("use-rules").checked = inputs.useRules;
+  $("count").value = inputs.count;
   $("picture").innerHTML = chosen.picture ?? "";
+  for (const button of $("examples").children) button.setAttribute("aria-pressed", button.textContent === chosen.name);
+  showEdited();
   run();
 }
 
@@ -97,14 +154,22 @@ $("stop").addEventListener("click", () => {
   stop();
   showMessage("Stopped.", false);
 });
-$("use-rules").addEventListener("change", run);
-$("programs").addEventListener("input", () => {
-  // The molecule pictures only describe the example as given.
-  $("picture").replaceChildren();
-  $("examples").selectedIndex = -1;
+$("use-rules").addEventListener("change", () => {
+  save();
+  run();
+});
+$("count").addEventListener("input", save);
+$("reset").addEventListener("click", () => {
+  delete edits[example.name];
+  choose(example);
+  save();
 });
 
 const examples = await (await fetch("examples.json")).json();
-$("examples").append(...examples.map(({ name }) => new Option(name)));
-$("examples").addEventListener("change", () => choose(examples[$("examples").selectedIndex]));
+for (const item of examples) {
+  const button = element("button", "", item.name);
+  button.type = "button";
+  button.addEventListener("click", () => choose(item));
+  $("examples").append(button);
+}
 choose(examples[0]);

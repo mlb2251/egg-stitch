@@ -71,7 +71,10 @@ jobs:
       - name: build and test
         run: make wasm
       - name: build the website
-        run: python3 site/build.py
+        run: |
+          npm ci --prefix site
+          node --test site/tests/syntax.test.js
+          python3 site/build.py
       - uses: actions/upload-artifact@v4
         with:
           name: wasm-pkg

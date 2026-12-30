@@ -52,10 +52,13 @@ then push a matching `estitch-vX.Y.Z` tag (`.github/workflows/release.yml`).
 
 ### Website
 `site/build.py` assembles the website in `site/dist/`. Its demo runs `wasm/` in a
-worker (`site/worker.js`), on examples taken from `data/domains/`:
+worker (`site/worker.js`), on examples taken from `data/domains/`. Its text boxes are CodeMirror (`site/editor.js`),
+with the highlighting in `site/syntax.js`:
 ```bash
-make wasm   # once, and after changing the search
-make site   # builds, then serves http://localhost:8067
+make wasm            # once, and after changing the search
+npm ci --prefix site # once
+make site            # builds, then serves http://localhost:8067
+node --test site/tests/syntax.test.js
 ```
 
 ## Testing

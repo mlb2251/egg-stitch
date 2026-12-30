@@ -20,22 +20,23 @@ existing methods that handle equivalences.</p>
 <h2>[TODO heading: live demo]</h2>
 <p>[TODO explain the demo: edit the programs and rules, or pick an example; it runs in the browser]</p>
 <form id="demo-form">
-<p><label>Example <select id="examples"></select></label></p>
+<div id="examples" role="group" aria-label="Examples"></div>
 <div id="picture" class="gallery molecules"></div>
 <div class="columns">
 <div>
-<div class="field"><label for="programs">Programs</label></div>
-<textarea id="programs" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="field"><span>Programs</span></div>
+<div id="programs" class="editor"></div>
 </div>
 <div>
-<div class="field"><label for="rules">Rewrite rules</label><label class="toggle"><input type="checkbox" id="use-rules" checked> Use rules</label></div>
-<textarea id="rules" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="field"><span>Rewrite rules</span><label class="toggle"><input type="checkbox" id="use-rules" checked> Use rules</label></div>
+<div id="rules" class="editor"></div>
 </div>
 </div>
 <div class="controls">
 <button type="submit" id="run">Run</button>
 <button type="button" id="stop" hidden>Stop</button>
 <label>Abstractions to learn <input type="number" id="count" min="1" max="20" value="1" required></label>
+<button type="button" id="reset">Reset</button>
 </div>
 </form>
 <div id="results" aria-live="polite"></div>

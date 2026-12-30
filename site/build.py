@@ -1,9 +1,10 @@
-"""Assembles the website in site/dist. Needs `make wasm` to have been run."""
+"""Assembles the website in site/dist. Needs `make wasm` and `npm ci` to have been run."""
 
 import html
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 from string import Template
 
@@ -69,11 +70,14 @@ def main():
     quickstart = html.escape((SITE / "quickstart.py").read_text().strip())
     (DIST / "index.html").write_text(page.substitute(quickstart=quickstart))
     (DIST / "examples.json").write_text(json.dumps(examples()))
-    for path in [SITE / name for name in ("style.css", "demo.js", "terms.js", "worker.js")] + [ROOT / "wasm" / "estitch.js"]:
+    for path in [SITE / name for name in ("style.css", "demo.js", "syntax.js", "terms.js", "worker.js")] + [ROOT / "wasm" / "estitch.js"]:
         shutil.copy(path, DIST)
     for name in ("estitch_wasm.js", "estitch_wasm_bg.wasm"):
         shutil.copy(pkg / name, DIST / "pkg")
     shutil.copytree(SITE / "fonts", DIST / "fonts", dirs_exist_ok=True)
+    licenses = sorted(p for p in (SITE / "node_modules").glob("**/LICENSE*") if "esbuild" not in str(p))
+    (DIST / "editor-licenses.txt").write_text("\n".join(f"{p.parent.relative_to(SITE / 'node_modules')}\n\n{p.read_text()}" for p in licenses))
+    subprocess.run(["npm", "run", "--silent", "bundle"], cwd=SITE, check=True)
     print(f"wrote {DIST}")
 
 
