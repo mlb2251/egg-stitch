@@ -8,7 +8,7 @@ use crate::shift_equal::shift_equal;
 use clap::ValueEnum;
 use egg::{Id, Language};
 use rustc_hash::FxHashMap;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 /// Which order the freeze rule ranks a pattern's metavariables in (applied by
 /// [`SearchState::compute_rank`]). Independent of *whether* the rule is on
