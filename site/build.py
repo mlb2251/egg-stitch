@@ -95,7 +95,7 @@ def result_html(title, result):
 <h4>{title}</h4>
 {abstraction_html(result)}
 {code_block(term_html(parse(p)) for p in result["rewritten_programs"])}
-<p class="cost">Size {before} → <strong>{after}</strong> ({before / after:.2f}× smaller)</p>
+<p class="cost">[TODO label: size before and after] {before} → <strong>{after}</strong> ({before / after:.2f}×)</p>
 </div>"""
 
 
@@ -104,16 +104,16 @@ def comparison_html(intro, programs, rules, shown_rules, pictures):
     without, with_rules = compress(programs, []), compress(programs, rules)
     assert with_rules["final_cost"] < without["final_cost"], programs
     hidden = len(rules) - len(shown_rules)
-    more = f'<p class="note">and {hidden} more rules of the same kinds</p>' if hidden else ""
+    more = f'<p class="note">[TODO note: number of rules not shown] {hidden}</p>' if hidden else ""
     return f"""<p>{intro}</p>
 {pictures}
 <div class="columns">
-<div><h4>Programs</h4>{code_block(term_html(parse(p)) for p in programs)}</div>
-<div><h4>Rewrite rules</h4>{code_block(map(rule_html, shown_rules))}{more}</div>
+<div><h4>[TODO label: input programs]</h4>{code_block(term_html(parse(p)) for p in programs)}</div>
+<div><h4>[TODO label: rewrite rules]</h4>{code_block(map(rule_html, shown_rules))}{more}</div>
 </div>
 <div class="columns">
-{result_html("Learned without the rules", without)}
-{result_html("Learned with the rules", with_rules)}
+{result_html("[TODO label: result without rules]", without)}
+{result_html("[TODO label: result with rules]", with_rules)}
 </div>"""
 
 
@@ -146,13 +146,13 @@ def drawings_html():
         f"<figure>{drawing_svg(parse(before), 'nut')}<figcaption><code>{term_html(parse(after))}</code></figcaption></figure>"
         for before, after in zip(programs, result["rewritten_programs"])
     )
-    return f"""<h4>One of the six programs</h4>
+    return f"""<h4>[TODO label: one input program]</h4>
 {code_block([term_html(parse(programs[0]))])}
-<h4>The abstraction learned from all six</h4>
+<h4>[TODO label: learned abstraction]</h4>
 {abstraction_html(result)}
-<h4>All six, rewritten to use it</h4>
+<h4>[TODO label: rewritten programs]</h4>
 <div class="gallery">{cards}</div>
-<p class="cost">Size {result["initial_cost"]} → <strong>{result["final_cost"]}</strong>, counting the abstraction itself</p>"""
+<p class="cost">[TODO label: size before and after, including the abstraction] {result["initial_cost"]} → <strong>{result["final_cost"]}</strong></p>"""
 
 
 def rules_html():
@@ -166,19 +166,16 @@ def rules_html():
     )
     return tabs_html("rules", [
         ("Arithmetic", comparison_html(
-            "The first two programs add a negated term to a square. The third adds them in the other order, and the "
-            "fourth is only a square, which is the same as adding a negated zero.",
+            "[TODO explain the arithmetic example: the third program is commuted, the fourth is a bare square]",
             read_programs("examples-paper/corpus_b.json"), arithmetic, arithmetic, "",
         )),
         ("Molecules", comparison_html(
-            "A molecule can be written as a tree starting from any atom, so a shared group rarely looks the same twice. "
-            "Here the rules let a tree be re-rooted and its branches reordered. estitch then finds the highlighted group "
-            "in all six places.",
+            "[TODO explain the molecules example: trees rooted at any atom, rules that re-root and reorder, "
+            "highlighted group found in six places]",
             MOLECULE_PROGRAMS, molecule, shown, f'<div class="gallery molecules">{pictures}</div>',
         )),
         ("Conditionals", comparison_html(
-            "Two of the programs choose between branches and six have the choice already made. The rules say how "
-            "<code>if</code> evaluates. Read in reverse, they let all eight be written as one function of a condition.",
+            "[TODO explain the conditionals example: the if rules let all eight programs share one function]",
             read_programs("conditional/if_branch_unify.json"), conditional, conditional, "",
         )),
     ])

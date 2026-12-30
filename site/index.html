@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>estitch: library learning modulo rewrite rules</title>
-<meta name="description" content="estitch finds the functions your programs have in common, even when they are written differently.">
+<title>[TODO page title]</title>
+<meta name="description" content="[TODO one-sentence description for search engines]">
 <link rel="stylesheet" href="style.css">
 <script src="tabs.js" defer></script>
 </head>
@@ -20,8 +20,8 @@
 <main id="top">
 
 <section class="hero">
-<h1>Find the functions your programs share, <span class="fn">even when they’re written differently</span></h1>
-<p>estitch reads a set of programs and learns reusable functions that make them smaller. Give it rewrite rules and it also finds structure that only appears once a program is rearranged.</p>
+<h1>[TODO headline: what estitch does]</h1>
+<p>[TODO pitch: learning reusable functions from programs, and what rewrite rules add]</p>
 <p class="actions">
 <a class="button primary" href="#start">Get started</a>
 <a class="button" href="https://kavigupta.org/resources/2026-12-04/camera-ready-2026-11-30-2142-full.pdf">Read the paper</a>
@@ -30,27 +30,27 @@
 </section>
 
 <section id="start">
-<h2>Get started</h2>
+<h2>[TODO heading: installation and first example]</h2>
 <pre class="install"><code>pip install estitch</code></pre>
-<p>These four programs all double something, in three different ways. Two rules are enough for estitch to treat them alike.</p>
+<p>[TODO introduce the quickstart: four programs that double a value in three ways, and two rules]</p>
 $quickstart
 </section>
 
 <section>
-<h2>Learning a library</h2>
-<p>These programs draw nuts, one line and one rotation at a time. estitch works out that each is the same drawing with a different number of sides, outer size and hole size.</p>
+<h2>[TODO heading: library learning without rules]</h2>
+<p>[TODO explain the nuts example: six drawings, one abstraction over sides, outer size and hole size]</p>
 $drawings
 </section>
 
 <section>
-<h2>Learning modulo rewrite rules</h2>
-<p>The same function can be hidden by the way each program happens to be written. estitch searches over every version of the programs that the rules allow.</p>
+<h2>[TODO heading: library learning with rewrite rules]</h2>
+<p>[TODO explain why rewrite rules matter]</p>
 $rules
 </section>
 
 <section>
-<h2>How it compares</h2>
-<p>Stitch is fast but only sees programs as written. Babble uses rewrite rules but slows down as programs and rules grow. E-Stitch uses the rules and compresses more than either, much faster than Babble.</p>
+<h2>[TODO heading: comparison with Babble and Stitch]</h2>
+<p>[TODO summarise how E-Stitch compares with Stitch and Babble]</p>
 <div class="scroll">
 <table>
 <thead>
@@ -60,16 +60,16 @@ $rules
 <tbody>
 <tr class="ours"><th scope="row">E-Stitch, best-first</th><td>4.84×</td><td>1.08 s</td><td>4.76×</td><td>7.15 s</td></tr>
 <tr class="ours"><th scope="row">E-Stitch, SMC</th><td>4.87×</td><td>2.93 s</td><td>4.79×</td><td>1.42 s</td></tr>
-<tr><th scope="row">Babble</th><td>4.06×</td><td>62.2 s</td><td colspan="2">did not finish on one of three</td></tr>
+<tr><th scope="row">Babble</th><td>4.06×</td><td>62.2 s</td><td colspan="2">[TODO Babble on molecules: DNF on Hexyl, so no mean]</td></tr>
 <tr><th scope="row">Stitch</th><td>4.49×</td><td>0.48 s</td><td>2.47×</td><td>0.05 s</td></tr>
 </tbody>
 </table>
 </div>
-<p class="note">Geometric means over domains, from Tables 1 and 2 of the paper. Higher compression is better.</p>
+<p class="note">[TODO table note: geometric means, from Tables 1 and 2 of the paper]</p>
 </section>
 
 <section>
-<h2>Paper</h2>
+<h2>[TODO heading: paper and citation]</h2>
 <p><a href="https://kavigupta.org/resources/2026-12-04/camera-ready-2026-11-30-2142-full.pdf">E-Stitch: Top-Down Library Learning with E-Graphs</a><br>
 Kavi Gupta, Maddy Bowers and Armando Solar-Lezama. POPL 2027.</p>
 <pre><code>@article{gupta2027estitch,
@@ -86,6 +86,6 @@ Kavi Gupta, Maddy Bowers and Armando Solar-Lezama. POPL 2027.</p>
 }</code></pre>
 </section>
 </main>
-<footer>Example outputs on this page were generated with estitch $version.</footer>
+<footer>[TODO footer: outputs generated with this estitch version] $version</footer>
 </body>
 </html>
