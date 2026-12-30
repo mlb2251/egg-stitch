@@ -19,7 +19,7 @@
 * { box-sizing: border-box; }
 html { font: 16px/1.5 "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif; }
 @media (min-width: 38em) { html { font-size: 18px; } }
-body { max-width: 38rem; margin: 0 auto; padding: 0 1.5rem 2rem; background: var(--bg); color: var(--text); }
+body { max-width: 46rem; margin: 0 auto; padding: 0 1.5rem 2rem; background: var(--bg); color: var(--text); }
 header { padding: 1rem 0; margin-bottom: 1.5rem; }
 h1, h2, h3 { margin: 0 0 .5rem; line-height: 1.25; color: var(--heading); }
 h1 { font-size: 2rem; }
@@ -55,7 +55,7 @@ input[type="number"] { width: 4rem; }
 .arg3 { color: var(--arg3); }
 .arg0 .fn, .arg1 .fn, .arg2 .fn, .arg3 .fn { color: var(--text); }
 
-.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; margin: .5rem 0 1rem; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr)); gap: 1rem; margin: .5rem 0 1rem; }
 .molecules { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: end; }
 #picture:empty { display: none; }
 figure { margin: 0; text-align: center; }
