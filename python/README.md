@@ -1,6 +1,6 @@
 # estitch
 
-Python bindings for [egg-stitch](https://github.com/mlb2251/egg-stitch), which
+Python bindings for [egg-stitch](https://github.com/mlb2251/estitch), which
 learns reusable abstractions from a corpus of programs, modulo rewrite rules.
 
 The algorithm is described in
