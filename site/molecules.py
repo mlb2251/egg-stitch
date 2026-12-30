@@ -1,4 +1,4 @@
-"""SVG pictures of the example programs."""
+"""Skeletal formulas of the example molecules."""
 
 import math
 
@@ -68,48 +68,3 @@ def molecule_svg(name):
         f'viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}">{"".join(out)}</svg>'
     )
 
-
-def _number(node):
-    """Evaluates an arithmetic term."""
-    if isinstance(node, str):
-        return math.pi if node == "pi" else float(node)
-    op, *args = node
-    args = [_number(a) for a in args]
-    return {"/": lambda a, b: a / b, "*": lambda a, b: a * b, "tan": math.tan}[op](*args)
-
-
-def _transform(node):
-    """The affine map of `(M scale angle x y)`, as (a, b, c, d, e, f) in SVG's convention."""
-    s, t, x, y = map(_number, node[1:])
-    return (s * math.cos(t), s * math.sin(t), -s * math.sin(t), s * math.cos(t), x, y)
-
-
-def _shapes(node):
-    """SVG elements for a drawing term."""
-    if node == "l":
-        return '<line x1="0" y1="0" x2="1" y2="0"/>'
-    if node == "c":
-        return '<circle r="0.5"/>'
-    if node == "r":
-        return '<rect x="-0.5" y="-0.5" width="1" height="1"/>'
-    op, *args = node
-    if op == "C":
-        return "".join(map(_shapes, args))
-    if op == "T":
-        return _group(_shapes(args[0]), _transform(args[1]))
-    if op == "repeat":
-        out = ""
-        for _ in range(int(_number(args[1]))):
-            out = _shapes(args[0]) + (_group(out, _transform(args[2])) if out else "")
-        return out
-    raise ValueError(f"unknown drawing operator {op}")
-
-
-def _group(body, matrix):
-    """Wraps `body` in a transformed SVG group."""
-    return f'<g transform="matrix({" ".join(f"{v:.5f}" for v in matrix)})">{body}</g>'
-
-
-def drawing_svg(node, label):
-    """Picture of a drawing term in the nuts-and-bolts language."""
-    return f'<svg class="drawing" role="img" aria-label="{label}" viewBox="-5.6 -5.6 11.2 11.2">{_shapes(node)}</svg>'

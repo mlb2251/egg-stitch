@@ -51,11 +51,11 @@ To release to PyPI, bump `version` in `python/Cargo.toml` and `Cargo.lock`, merg
 then push a matching `estitch-vX.Y.Z` tag (`.github/workflows/release.yml`).
 
 ### Website
-`site/build.py` writes the website to `site/dist/`, running the installed
-`estitch` to produce every example output. Preview with:
+`site/build.py` assembles the website in `site/dist/`. Its demo runs `wasm/` in a
+worker (`site/worker.js`), on examples taken from `data/domains/`:
 ```bash
-pip install ./python   # or: pip install estitch
-make site              # serves http://localhost:8067
+make wasm   # once, and after changing the search
+make site   # builds, then serves http://localhost:8067
 ```
 
 ## Testing
