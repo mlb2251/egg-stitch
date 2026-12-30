@@ -8,6 +8,9 @@ requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version", "description", "license"]
 
+[project.urls]
+Repository = "https://github.com/mlb2251/estitch"
+
 [tool.maturin]
 module-name = "estitch._core"
 strip = true
