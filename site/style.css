@@ -31,6 +31,10 @@ a { color: #268bd2; text-decoration: none; }
 a:hover, a:focus { text-decoration: underline; }
 
 pre { margin: 0 0 1rem; padding: 1rem; border-radius: .25rem; background: var(--code); overflow-x: auto; }
+.py-keyword { color: var(--arg3); }
+.py-string { color: var(--arg2); }
+.py-number { color: var(--arg1); }
+.py-call { color: var(--arg0); }
 pre, code, .cm-editor .cm-scroller { font: .72rem/1.5 Menlo, Monaco, "DejaVu Sans Mono", "Courier New", monospace; }
 
 input, button { font: inherit; color: inherit; }
