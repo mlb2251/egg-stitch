@@ -54,6 +54,25 @@ jobs:
       - name: pytest
         run: pytest python/tests
 
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@wasm-pack
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: build and test
+        run: make wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm-pkg
+          path: wasm/pkg
+
   # Data-driven snapshot (bless/check) suite: every case in tests/snapshots.toml.
   # Heavier than the `test` job's cases (SMC rollouts on EPFL circuits, the
   # algebra cogsci variants), so it runs on its own. Reads only in-repo corpora
