@@ -14,17 +14,7 @@ server:
 
 .PHONY: wasm
 wasm:
-	wasm-pack build --target web --features wasm
-
-.PHONY: wasm-prof
-wasm-prof:
-	wasm-pack build --no-opt --target web --features wasm
-
-.PHONY: wasm-debug
-wasm-debug:
-	wasm-pack build --dev --target web --features wasm
-
-.PHONY: wasm-dev
-wasm-dev: wasm server
+	wasm-pack build wasm --target web
+	node --test wasm/tests/estitch.test.js
 
 # stitch:

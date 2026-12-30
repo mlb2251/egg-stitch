@@ -3,7 +3,7 @@ use crate::lang::{LanguageFamily, StitchEgraph, StitchOp};
 use crate::search::SearchState;
 use colored::Colorize;
 use egg::Id;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 /// Outcome of a lower-bound check on a candidate state.
 pub enum PruneResult {

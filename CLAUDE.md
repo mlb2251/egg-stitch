@@ -31,22 +31,15 @@ cargo fmt
 cargo clippy
 ```
 
-### WASM Build
+### WASM bindings
+`wasm/` is a workspace member that runs the search in the browser.
+`wasm/estitch.js` wraps the generated module (`wasm/pkg/`) with the same
+`compress` interface as the Python package. Building needs `wasm-pack` and the
+`wasm32-unknown-unknown` target:
 ```bash
-# Prerequisites (one-time):
-#   cargo install wasm-pack
-#   rustup target add wasm32-unknown-unknown
-
-# Build the WASM package (outputs to pkg/)
-make wasm
-
-# Or directly:
-wasm-pack build --target web --features wasm
-
-# Run the dev server for the interactive UI
-make server
-# Then open http://localhost:8066/viz/interactive.html
+make wasm   # builds wasm/pkg/ and runs wasm/tests/
 ```
+Use `web_time` rather than `std::time` for clocks: `std`'s panic in the browser.
 
 ### Python package
 `python/` is a workspace member that builds the `estitch` Python package with

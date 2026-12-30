@@ -1,0 +1,22 @@
+[package]
+name = "estitch-wasm"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "E-graph based library learning modulo rewrite rules"
+repository = "https://github.com/mlb2251/estitch"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+egg-stitch = { path = ".." }
+wasm-bindgen = "0.2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Lets `rand` seed itself from the browser.
+getrandom = { version = "0.3.4", features = ["wasm_js"] }
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O", "--enable-bulk-memory", "--enable-nontrapping-float-to-int", "--enable-sign-ext", "--enable-mutable-globals", "--enable-reference-types", "--enable-multivalue"]
