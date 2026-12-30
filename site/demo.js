@@ -79,14 +79,13 @@ function showResult(result) {
 }
 
 /** Fills in an example and runs it. */
-function choose(chosen, button) {
+function choose(chosen) {
   example = chosen;
   $("programs").value = chosen.programs.join("\n");
   $("rules").value = chosen.rules.join("\n");
   $("use-rules").checked = true;
   $("count").value = 1;
   $("picture").innerHTML = chosen.picture ?? "";
-  for (const other of $("examples").children) other.setAttribute("aria-pressed", other === button);
   run();
 }
 
@@ -102,15 +101,10 @@ $("use-rules").addEventListener("change", run);
 $("programs").addEventListener("input", () => {
   // The molecule pictures only describe the example as given.
   $("picture").replaceChildren();
-  for (const button of $("examples").children) button.setAttribute("aria-pressed", false);
+  $("examples").selectedIndex = -1;
 });
 
 const examples = await (await fetch("examples.json")).json();
-const buttons = examples.map((item) => {
-  const button = element("button", "", item.name);
-  button.type = "button";
-  button.addEventListener("click", () => choose(item, button));
-  return button;
-});
-$("examples").append(...buttons);
-choose(examples[0], buttons[0]);
+$("examples").append(...examples.map(({ name }) => new Option(name)));
+$("examples").addEventListener("change", () => choose(examples[$("examples").selectedIndex]));
+choose(examples[0]);
