@@ -73,6 +73,7 @@ def main():
         shutil.copy(path, DIST)
     for name in ("estitch_wasm.js", "estitch_wasm_bg.wasm"):
         shutil.copy(pkg / name, DIST / "pkg")
+    shutil.copytree(SITE / "fonts", DIST / "fonts", dirs_exist_ok=True)
     print(f"wrote {DIST}")
 
 

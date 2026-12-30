@@ -61,8 +61,8 @@ def molecule_svg(name):
             out.append(f'<circle class="gap" cx="{x:.1f}" cy="{y:.1f}" r="9"/>')
             out.append(f'<text x="{x + dx:.1f}" y="{y + 5:.1f}" text-anchor="{anchor}">{text}</text>')
     xs, ys = zip(*pts)
-    x0, y0 = min(xs) - 30, min(ys) - 16
-    w, h = max(xs) + 30 - x0, max(ys) + 16 - y0
+    x0, y0 = min(xs) - 23, min(ys) - 16
+    w, h = max(xs) + 23 - x0, max(ys) + 16 - y0
     return (
         f'<svg class="molecule" role="img" aria-label="{name}" width="{w:.0f}" '
         f'viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}">{"".join(out)}</svg>'
