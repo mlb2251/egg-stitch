@@ -1,14 +1,14 @@
 # E-Stitch: Top-Down Library Learning with E-Graphs — Artifact
 
 For an updated version of this document, see
-https://github.com/mlb2251/egg-stitch/blob/main/artifact/README.md.
+https://github.com/mlb2251/estitch/blob/main/artifact/README.md.
 
 Contains E-Stitch and the two baselines, babble and Stitch, at the commits used
 for the paper:
 
 | Repository | Commit | Source |
 | --- | --- | --- |
-| egg-stitch (E-Stitch) | `@ESTITCH_COMMIT@` | https://github.com/mlb2251/egg-stitch |
+| egg-stitch (E-Stitch) | `@ESTITCH_COMMIT@` | https://github.com/mlb2251/estitch |
 | babble | `@BABBLE_COMMIT@` | https://github.com/kavigupta/babble |
 | Stitch | `@STITCH_COMMIT@` | https://github.com/mlb2251/stitch |
 
