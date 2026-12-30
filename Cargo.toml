@@ -1,5 +1,5 @@
 [workspace]
-members = ["python"]
+members = ["python", "wasm"]
 
 [package]
 name = "egg-stitch"
@@ -9,9 +9,6 @@ license = "GPL-3.0-or-later"
 # Limits what goes in the estitch sdist. The test is here because cargo rejects
 # the `[[test]]` below if its file is missing.
 include = ["/src", "/LICENSE", "/tests/snapshots.rs"]
-
-[lib]
-crate-type = ["cdylib", "rlib"]
 
 [[bin]]
 name = "egg-stitch"
@@ -29,9 +26,7 @@ rustc-hash = "2.1.1"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 symbolic_expressions = "5.0"
-wasm-bindgen = { version = "0.2", optional = true }
-serde-wasm-bindgen = { version = "0.6", optional = true }
-getrandom = { version = "0.3", features = ["wasm_js"], optional = true }
+web-time = "1.1.0"
 
 [dev-dependencies]
 libtest-mimic = "0.8"
@@ -43,10 +38,6 @@ toml = "0.8"
 [[test]]
 name = "snapshots"
 harness = false
-
-[features]
-default = []
-wasm = ["wasm-bindgen", "serde-wasm-bindgen", "getrandom"]
 
 [patch.crates-io]
 egg = { git = "https://github.com/mlb2251/egg", rev = "196d7d4" }
