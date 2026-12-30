@@ -12,7 +12,7 @@ use crate::lang::{LanguageFamily, StitchOp};
 use crate::matching::MatchAtEClass;
 use crate::search::{SearchState, SharedSearchData};
 use rustc_hash::FxHashMap;
-use std::time::{Duration, Instant};
+use web_time::{Duration, Instant};
 
 #[cfg(test)]
 use super::signature::{Footprint, footprint_of};

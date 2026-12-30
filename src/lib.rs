@@ -23,7 +23,7 @@ pub mod shift;
 pub mod shift_equal;
 pub mod smc;
 
-use std::time::Instant;
+use web_time::Instant;
 
 use anyhow::{Context, ensure};
 use clap::{Parser, ValueEnum};
