@@ -53,6 +53,8 @@ jobs:
         run: pip install ./python pytest
       - name: pytest
         run: pytest python/tests
+      - name: build the website
+        run: python site/build.py
 
   # Data-driven snapshot (bless/check) suite: every case in tests/snapshots.toml.
   # Heavier than the `test` job's cases (SMC rollouts on EPFL circuits, the

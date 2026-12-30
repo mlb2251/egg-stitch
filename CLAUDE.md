@@ -57,6 +57,15 @@ CLI flags, so new `Args` fields need no changes there. Test with
 To release to PyPI, bump `version` in `python/Cargo.toml` and `Cargo.lock`, merge,
 then push a matching `estitch-vX.Y.Z` tag (`.github/workflows/release.yml`).
 
+### Website
+`site/build.py` writes the website to `site/dist/`, running the installed
+`estitch` to produce every example output. Preview with:
+```bash
+pip install ./python   # or: pip install estitch
+make site              # serves http://localhost:8067
+```
+The comparison table in `site/index.html` is copied from Tables 1 and 2 of the paper.
+
 ## Testing
 
 ### Snapshot (bless/check) suite

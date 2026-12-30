@@ -7,6 +7,11 @@ dev:
 server:
 	python3 viz/server.py $(PORT)
 
+.PHONY: site
+site:
+	python3 site/build.py
+	python3 -m http.server --directory site/dist 8067
+
 # ── WASM ───────────────────────────────────────────────────────────────────────
 # Prerequisites (one-time):
 #   cargo install wasm-pack
