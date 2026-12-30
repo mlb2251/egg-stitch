@@ -66,7 +66,7 @@ def main():
     quickstart = html.escape((SITE / "quickstart.py").read_text().strip())
     (DIST / "index.html").write_text(page.substitute(quickstart=quickstart))
     (DIST / "examples.json").write_text(json.dumps(examples()))
-    for path in [SITE / name for name in ("style.css", "demo.js", "molecules.js", "syntax.js", "terms.js", "worker.js")] + [ROOT / "wasm" / "estitch.js"]:
+    for path in [SITE / name for name in ("style.css", "preview.png", "demo.js", "molecules.js", "syntax.js", "terms.js", "worker.js")] + [ROOT / "wasm" / "estitch.js"]:
         shutil.copy(path, DIST)
     for name in ("estitch_wasm.js", "estitch_wasm_bg.wasm"):
         shutil.copy(pkg / name, DIST / "pkg")
