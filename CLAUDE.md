@@ -50,6 +50,34 @@ CLI flags, so new `Args` fields need no changes there. Test with
 To release to PyPI, bump `version` in `python/Cargo.toml` and `Cargo.lock`, merge,
 then push a matching `estitch-vX.Y.Z` tag (`.github/workflows/release.yml`).
 
+### Website
+`site/build.py` assembles the website in `site/dist/`. Its demo runs `wasm/` in a
+worker (`site/worker.js`), on examples taken from `data/domains/`. Its text boxes are CodeMirror (`site/editor.js`),
+with the highlighting in `site/syntax.js`:
+```bash
+make wasm            # once, and after changing the search
+npm ci --prefix site # once
+make site            # builds, then serves http://localhost:8067
+node --test site/tests/*.test.js
+```
+
+It is served at https://kavigupta.org/estitch/, from the `estitch/` folder of
+`kavigupta/kavigupta.github.com`. Nothing deploys it automatically. To publish what is on
+`main`, copy the built files into a clone of that repository and run its publish script:
+```bash
+git switch main && git pull origin main
+# the WebAssembly that CI built for main, in place of `make wasm`
+rm -rf wasm/pkg site/dist
+gh run download "$(gh run list -w ci.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')" -n wasm-pkg -D wasm/pkg
+npm ci --prefix site && python3 site/build.py
+rsync -a --delete site/dist/ ~/kavigupta.github.com/estitch/
+cd ~/kavigupta.github.com
+git status           # the publish script commits and pushes everything here
+_scripts/publishblog commit "update estitch"
+```
+Don't push to that repository any other way: the script leaves an unpushed commit on the
+clone's `master`, and pushes from elsewhere make its next push fail.
+
 ## Testing
 
 ### Snapshot (bless/check) suite

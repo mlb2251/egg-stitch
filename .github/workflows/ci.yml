@@ -53,6 +53,8 @@ jobs:
         run: pip install ./python pytest
       - name: pytest
         run: pytest python/tests
+      - name: run the website's Python example
+        run: python site/quickstart.py
 
   wasm:
     runs-on: ubuntu-latest
@@ -68,6 +70,11 @@ jobs:
           node-version: "22"
       - name: build and test
         run: make wasm
+      - name: build the website
+        run: |
+          npm ci --prefix site
+          node --test site/tests/*.test.js
+          python3 site/build.py
       - uses: actions/upload-artifact@v4
         with:
           name: wasm-pkg

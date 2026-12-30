@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Stitch</title>
+<meta name="description" content="E-Stitch: Top-Down Library Learning with E-Graphs">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<header><h1>E-Stitch</h1></header>
+<main>
+<p>We remove one of the key limitations of top-down library learning by introducing E-Stitch, an algorithm
+that can efficiently learn abstractions in corpora of programs even when the programs are not syntactically similar,
+by using e-graphs to represent equivalences over programs, and demonstrate that E-Stitch is far more scalable than
+existing methods that handle equivalences.</p>
+
+<section>
+<h2>Live Demo</h2>
+<p>The following is a live demonstration that runs in your browser, using a version of E-Stitch compiled from Rust to WebAssembly. You can edit the programs or rules and hit run to see the results. For Molecules and Drawings, we also have some visualizations built in. Keep in mind that some sets of rules will cause this to run slower than others.</p>
+<form id="demo-form">
+<div id="examples" role="group" aria-label="Examples"></div>
+<div id="pictures" class="gallery"></div>
+<div class="columns">
+<div>
+<div class="field"><span>Programs</span></div>
+<div id="programs" class="editor"></div>
+</div>
+<div>
+<div class="field"><span>Rewrite rules</span><label class="toggle"><input type="checkbox" id="use-rules" checked> Use rules</label></div>
+<div id="rules" class="editor"></div>
+</div>
+</div>
+<div class="controls">
+<button type="submit" id="run">Run</button>
+<button type="button" id="stop" hidden>Stop</button>
+<label>Abstractions to learn <input type="number" id="count" min="1" max="20" value="1" required></label>
+<button type="button" id="reset">Reset</button>
+</div>
+</form>
+<div id="results" aria-live="polite"></div>
+<noscript><p>The demo needs JavaScript.</p></noscript>
+</section>
+
+<section>
+<h2>Installation</h2>
+<p>We also distribute a <a href="https://pypi.org/project/estitch/">python package</a> that wraps the <a href="https://github.com/mlb2251/estitch">rust library</a>, allowing you to easily use it in python programs. Install by running</p>
+<pre><code>pip install estitch</code></pre>
+<p>Usage is simple, just provide programs and rules as such:</p>
+<pre><code>$quickstart</code></pre>
+</section>
+
+<section>
+<h2>POPL 2027 Paper</h2>
+<p>K. Gupta*, M. Bowers*, A. Solar-Lezama. <em><a href="https://kavigupta.org/resources/2026-12-04/camera-ready-2026-11-30-2142-full.pdf">“E-Stitch: Top-Down Library Learning with E-Graphs.”</a></em> Proceedings of the ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (2027). [First two authors contributed equally.]</p>
+<p><a href="https://doi.org/10.5281/zenodo.23253829">Artifact</a></p>
+<pre><code>@article{gupta2027estitch,
+  author    = {Gupta, Kavi and Bowers, Maddy and Solar-Lezama, Armando},
+  title     = {{E-Stitch}: Top-Down Library Learning with {E-Graphs}},
+  journal   = {Proc. ACM Program. Lang.},
+  volume    = {11},
+  number    = {POPL},
+  articleno = {54},
+  numpages  = {47},
+  year      = {2027},
+  month     = jan,
+  doi       = {10.1145/3871756}
+}</code></pre>
+</section>
+</main>
+</body>
+</html>
