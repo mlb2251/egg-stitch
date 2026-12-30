@@ -58,7 +58,7 @@ with the highlighting in `site/syntax.js`:
 make wasm            # once, and after changing the search
 npm ci --prefix site # once
 make site            # builds, then serves http://localhost:8067
-node --test site/tests/syntax.test.js
+node --test site/tests/*.test.js
 ```
 
 ## Testing

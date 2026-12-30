@@ -1,12 +1,18 @@
 import { createEditor } from "./editor.js";
-import { programSpans, ruleSpans, splitPrograms } from "./syntax.js";
-import { drawing, element, parse, termNode } from "./terms.js";
+import { copyInstances, definition, graphOf, moleculeSvg, readMolecule, shortTerm } from "./molecules.js";
+import { format, parse, programRanges, programSpans, ruleSpans, splitPrograms } from "./syntax.js";
+import { drawingSvg, element, termNode } from "./terms.js";
 
 const $ = (id) => document.getElementById(id);
 
 const STORAGE_KEY = "estitch-demo";
+// About what fits in the programs box without wrapping.
+const INPUT_WIDTH = 40;
+const MAX_PICTURES = 24;
+// An abstraction as the search prints it.
+const PATTERN = /^(\S+): (.*)$/s;
 
-const programs = createEditor($("programs"), { label: "Programs", highlight: programSpans, onEdit: save });
+const programs = createEditor($("programs"), { label: "Programs", highlight: programSpans, numbered: true, onEdit: editPrograms });
 const rules = createEditor($("rules"), { label: "Rewrite rules", highlight: ruleSpans, onEdit: save });
 
 let worker = null;
@@ -63,35 +69,109 @@ function run() {
   worker.postMessage({ programs: corpus, options });
 }
 
-/** One line of a code listing. */
-const codeLine = (...children) => element("span", "line", ...children);
+/** How many columns of code fit across the results. */
+function resultColumns() {
+  const probe = element("code", "", "0".repeat(100));
+  const listing = element("pre", "", probe);
+  $("results").replaceChildren(listing);
+  const { paddingLeft, paddingRight } = getComputedStyle(listing);
+  const space = listing.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  return Math.floor((space * 100) / probe.getBoundingClientRect().width);
+}
+
+/** A figure of a program, numbered as in the programs box. */
+function picture(svg, i) {
+  const figure = element("figure", "", element("figcaption", "number", String(i + 1)));
+  figure.insertAdjacentHTML("beforeend", svg);
+  return figure;
+}
+
+/**
+ * Draws the programs in the box. Given a molecule result, colours the atoms
+ * that each call in it stands for.
+ */
+function drawPrograms(molecules) {
+  const draw = {
+    drawings: drawingSvg,
+    molecules: (term, i) => {
+      const graph = graphOf(readMolecule(term, () => 0));
+      if (molecules) copyInstances(graphOf(molecules.programs[i], molecules.library), graph);
+      return moleculeSvg(graph);
+    },
+  }[example.pictures];
+  const figures = [];
+  const ranges = draw ? programRanges(programs.value).slice(0, MAX_PICTURES) : [];
+  ranges.forEach(({ from, to }, i) => {
+    try {
+      const svg = draw(parse(programs.value.slice(from, to)), i);
+      if (svg) figures.push(picture(svg, i));
+    } catch {
+      // Not everything that can be typed can be drawn.
+    }
+  });
+  $("pictures").replaceChildren(...figures);
+}
+
+/** Reads a result as molecules, or gives null if it isn't made of them. */
+function readMolecules(result) {
+  try {
+    const library = new Map(
+      result.library.map(({ pattern }) => {
+        const [, name, body] = pattern.match(PATTERN);
+        return [name, readMolecule(parse(body), () => 0)];
+      }),
+    );
+    let calls = 0;
+    const read = result.rewritten_programs.map((program) => readMolecule(parse(program), () => calls++));
+    return { library, programs: read };
+  } catch {
+    return null;
+  }
+}
+
+/** A row of the results: a number, optionally a picture, and code. */
+function row(i, svg, code) {
+  const node = element("div", "program", element("span", "number", String(i + 1)));
+  if (svg) node.insertAdjacentHTML("beforeend", `<div class="picture">${svg}</div>`);
+  node.append(element("code", "", code));
+  return node;
+}
 
 /** Shows what a search learned. */
 function showResult(result) {
   if (result.library.length === 0) return showMessage("No abstraction makes these programs smaller.", false);
-  const library = result.library.map(({ pattern }) => {
-    const [, name, body] = pattern.match(/^(\S+): (.*)$/s);
-    return codeLine(element("span", "fn", name), " = ", termNode(parse(body)));
+  const width = resultColumns() - 5;
+  const molecules = example.pictures === "molecules" ? readMolecules(result) : null;
+  drawPrograms(molecules);
+  const learned = result.library.map(({ pattern, arity }) => {
+    const [, name, body] = pattern.match(PATTERN);
+    if (!molecules) {
+      return element("div", "definition", element("code", "", element("span", "fn", name), " = ", termNode(parse(body), width, name.length + 3)));
+    }
+    const text = definition(name, arity);
+    const node = element("div", "definition", element("code", "", text, termNode(shortTerm(molecules.library.get(name)), width, text.length)));
+    node.insertAdjacentHTML("beforeend", moleculeSvg(graphOf(molecules.library.get(name))) ?? "");
+    return node;
   });
   const rewritten = result.rewritten_programs.map((program, i) => {
-    const line = codeLine(termNode(parse(program)));
-    const picture = example?.drawn && drawing(result.original_programs[i]);
-    return picture ? element("figure", "", picture, element("figcaption", "", element("code", "", line))) : line;
+    if (!molecules) return row(i, null, termNode(parse(program), width));
+    const molecule = molecules.programs[i];
+    const svg = i < MAX_PICTURES ? moleculeSvg(graphOf(molecule)) : null;
+    return row(i, svg, termNode(shortTerm(molecule), svg ? Math.min(width, 36) : width));
   });
   const { initial_cost: before, final_cost: after } = result;
-  const drawn = rewritten.some((node) => node.tagName === "FIGURE");
   $("results").replaceChildren(
     element("h3", "", "Learned"),
-    element("pre", "", element("code", "", ...library)),
+    element("div", "listing", ...learned),
     element("h3", "", "Rewritten programs"),
-    drawn ? element("div", "gallery", ...rewritten) : element("pre", "", element("code", "", ...rewritten)),
+    element("div", "listing", ...rewritten),
     element("p", "cost", `Size ${before} → `, element("strong", "", String(after)), ` (${(before / after).toFixed(2)}×)`),
   );
 }
 
 /** The inputs an example starts with. */
 const originalInputs = ({ programs, rules }) => ({
-  programs: programs.join("\n"),
+  programs: programs.map((program) => format(program, INPUT_WIDTH)).join("\n"),
   rules: rules.join("\n"),
   useRules: true,
   count: "1",
@@ -122,14 +202,13 @@ function save() {
   } catch {
     // Storage is full or disabled; the edits still last until the page closes.
   }
-  showEdited();
+  $("reset").disabled = !(example.name in edits);
 }
 
-/** Updates what depends on whether the chosen example has been edited. */
-function showEdited() {
-  $("reset").disabled = !(example.name in edits);
-  // The molecule pictures only describe the original programs.
-  $("picture").hidden = !example.picture || programs.value !== originalInputs(example).programs;
+/** Keeps up with an edit to the programs. */
+function editPrograms() {
+  save();
+  drawPrograms(null);
 }
 
 /** Shows an example, with any edits made to it, and runs it. */
@@ -140,9 +219,9 @@ function choose(chosen) {
   rules.value = inputs.rules;
   $("use-rules").checked = inputs.useRules;
   $("count").value = inputs.count;
-  $("picture").innerHTML = chosen.picture ?? "";
   for (const button of $("examples").children) button.setAttribute("aria-pressed", button.textContent === chosen.name);
-  showEdited();
+  $("reset").disabled = !(example.name in edits);
+  drawPrograms(null);
   run();
 }
 

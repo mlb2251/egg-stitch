@@ -1,15 +1,4 @@
-/** Parses an s-expression into nested arrays of strings. */
-export function parse(text) {
-  const stack = [[]];
-  for (const token of text.match(/[()]|[^\s()]+/g) ?? []) {
-    if (token === "(") stack.push([]);
-    else if (token === ")") {
-      const done = stack.pop();
-      stack.at(-1).push(done);
-    } else stack.at(-1).push(token);
-  }
-  return stack[0][0];
-}
+import { layout } from "./syntax.js";
 
 /** Creates an element holding the given nodes and strings. */
 export function element(tag, className, ...children) {
@@ -22,20 +11,28 @@ export function element(tag, className, ...children) {
 const isAbstraction = (node) => typeof node === "string" && /^fn_\d+$/.test(node);
 
 /** Renders a parsed term, colouring abstraction names and their arguments. */
-export function termNode(node) {
-  if (typeof node === "string") {
-    if (isAbstraction(node)) return element("span", "fn", node);
-    const argument = node.match(/^\?#(\d+)$/);
-    return argument ? element("span", `var arg${argument[1] % 4}`, node) : node;
-  }
-  const out = element("span", "", "(");
-  node.forEach((child, i) => {
-    if (i > 0) out.append(" ");
-    const part = termNode(child);
-    out.append(i > 0 && isAbstraction(node[0]) ? element("span", `arg${(i - 1) % 4}`, part) : part);
-  });
-  out.append(")");
-  return out;
+export function termNode(term, width, column) {
+  return layout(
+    term,
+    width,
+    (node, parts) => {
+      if (parts === null) {
+        if (node.color) {
+          const name = element("span", "fn", node.text);
+          name.style.color = node.color;
+          return name;
+        }
+        if (isAbstraction(node)) return element("span", "fn", node);
+        const argument = node.match(/^\?#(\d+)$/);
+        return argument ? element("span", `var arg${argument[1] % 4}`, node) : node;
+      }
+      const isCall = isAbstraction(node[0]);
+      // Odd parts are whitespace, so part 2k is child k.
+      const colored = parts.map((part, i) => (isCall && i > 0 && i % 2 === 0 ? element("span", `arg${(i / 2 - 1) % 4}`, part) : part));
+      return element("span", "", "(", ...colored, ")");
+    },
+    column,
+  );
 }
 
 /** Evaluates an arithmetic term. */
@@ -77,13 +74,5 @@ function shapes(node) {
   throw new Error("not a drawing");
 }
 
-/** Picture of a drawing program, or null if it isn't one. */
-export function drawing(program) {
-  try {
-    const node = element("div", "drawing");
-    node.innerHTML = `<svg aria-hidden="true" viewBox="-5.6 -5.6 11.2 11.2">${shapes(parse(program))}</svg>`;
-    return node;
-  } catch {
-    return null;
-  }
-}
+/** SVG text for a drawing program. Throws if it isn't one. */
+export const drawingSvg = (term) => `<svg class="drawing" aria-hidden="true" viewBox="-5.6 -5.6 11.2 11.2">${shapes(term)}</svg>`;

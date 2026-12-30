@@ -8,8 +8,6 @@ import subprocess
 from pathlib import Path
 from string import Template
 
-from molecules import MOLECULES, molecule_svg
-
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
 DOMAINS = ROOT / "data" / "domains"
@@ -35,7 +33,7 @@ def read_rules(path):
 
 
 def examples():
-    """The demo's examples. `drawn` marks programs that drawing.js can draw."""
+    """The demo's examples. `pictures` says how to draw the programs, if they can be."""
     nuts = sorted(set(read_programs("cogsci/nuts-bolts.json")), key=lambda p: (len(p), p))
     return [
         {
@@ -47,16 +45,14 @@ def examples():
             "name": "Molecules",
             "programs": MOLECULE_PROGRAMS,
             "rules": read_rules("molecules/molecules.rewrites"),
-            "picture": "".join(
-                f"<figure>{molecule_svg(name)}<figcaption>{name}</figcaption></figure>" for name in MOLECULES
-            ),
+            "pictures": "molecules",
         },
         {
             "name": "Conditionals",
             "programs": read_programs("conditional/if_branch_unify.json"),
             "rules": read_rules("conditional/if_branch.rewrites"),
         },
-        {"name": "Drawings", "programs": [p for p in nuts if "tan" in p][:6], "rules": [], "drawn": True},
+        {"name": "Drawings", "programs": [p for p in nuts if "tan" in p][:6], "rules": [], "pictures": "drawings"},
     ]
 
 
@@ -70,7 +66,7 @@ def main():
     quickstart = html.escape((SITE / "quickstart.py").read_text().strip())
     (DIST / "index.html").write_text(page.substitute(quickstart=quickstart))
     (DIST / "examples.json").write_text(json.dumps(examples()))
-    for path in [SITE / name for name in ("style.css", "demo.js", "syntax.js", "terms.js", "worker.js")] + [ROOT / "wasm" / "estitch.js"]:
+    for path in [SITE / name for name in ("style.css", "demo.js", "molecules.js", "syntax.js", "terms.js", "worker.js")] + [ROOT / "wasm" / "estitch.js"]:
         shutil.copy(path, DIST)
     for name in ("estitch_wasm.js", "estitch_wasm_bg.wasm"):
         shutil.copy(pkg / name, DIST / "pkg")
