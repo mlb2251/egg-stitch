@@ -215,11 +215,8 @@ checksum = "5692dd7b5a1978a5aeb0ce83b7655c58ca8efdcb79d21036ea249da95afec2c6"
 name = "estitch"
 version = "0.1.2"
 dependencies = [
- "anyhow",
- "clap",
  "egg-stitch",
  "pyo3",
- "serde_json",
 ]
 
 [[package]]

@@ -1,6 +1,7 @@
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use anyhow::Context;
+use anyhow::{Context, anyhow};
+use clap::Parser;
 
 use crate::lang::{LambdaCalc, LanguageFamily, Op, OpChildren, OpDB, StitchOp, TypeScript};
 use crate::results::RunResult;
@@ -31,6 +32,14 @@ pub fn run_in_memory(programs: Vec<String>, rules: &str, args: &Args) -> anyhow:
         LanguageChoice::LambdaCalc => run_with::<LambdaCalc, OpDB<Op>>(programs, rules, args),
         LanguageChoice::TypeScript => run_with::<TypeScript, OpDB<Op>>(programs, rules, args),
     }
+}
+
+/// `run_in_memory` with the arguments given as command-line flags, returning the
+/// result as JSON.
+pub fn run_with_flags(programs: Vec<String>, rules: &str, flags: Vec<String>) -> anyhow::Result<String> {
+    let mut args = Args::try_parse_from(std::iter::once("estitch".to_string()).chain(flags)).map_err(|e| anyhow!("{e}"))?;
+    args.normalize()?;
+    Ok(serde_json::to_string(&run_in_memory(programs, rules, &args)?)?)
 }
 
 /// `run_in_memory`, specialised to the language family `F` and the leaf-Op `O`.
