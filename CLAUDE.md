@@ -64,7 +64,6 @@ then push a matching `estitch-vX.Y.Z` tag (`.github/workflows/release.yml`).
 pip install ./python   # or: pip install estitch
 make site              # serves http://localhost:8067
 ```
-The comparison table in `site/index.html` is copied from Tables 1 and 2 of the paper.
 
 ## Testing
 
