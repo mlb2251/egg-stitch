@@ -170,10 +170,11 @@ jobs:
         run: |
           split_per_file="cogsci"
           # These domains are excluded from the lambda-calc search/follow sweeps
-          # below, as op-children (not lambda-calc) corpora: `molecules` holds
-          # paired canon/scram corpora under subdirs, and `epfl-circuits` holds
-          # the AIG boolean corpora (their own snapshot suite is `test-epfl-circuits`).
-          skip="molecules epfl-circuits"
+          # below, as op-children (not lambda-calc) corpora: `molecules` and
+          # `ring-molecules` hold molecule trees (covered by the snapshot suite),
+          # and `epfl-circuits` holds the AIG boolean corpora (their own snapshot
+          # suite is `test-epfl-circuits`).
+          skip="molecules ring-molecules epfl-circuits"
           domains=$(ls -1 data/domains | grep -vxF "$(printf '%s\n' $skip)" | jq -R . | jq -sc .)
           echo "domains=$domains" >> "$GITHUB_OUTPUT"
           targets=$(
