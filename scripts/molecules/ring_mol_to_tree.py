@@ -5,7 +5,7 @@ Every ring system hangs from an edge: one ring bond, its two atoms, and a ring
 containing it. A molecule is encodable when collapsing each ring to a node
 leaves a tree; spiro and bridged systems are not. Grammar:
 
-  atom outside rings  (<att><n> E child...)
+  atom outside rings  (<att><n> E child...)      E: element, any charge appended (N+, O-)
   ring atom           (q<n>[cw|ccw] E child...)
   edge                (<att>E u <bond> v ring)
   ring                (R<k> b0 y1 b1 ... y<k-2> b<k-2>)
@@ -73,6 +73,14 @@ BOND_TYPE = {"s": Chem.BondType.SINGLE, "d": Chem.BondType.DOUBLE, "t": Chem.Bon
              "σ": Chem.BondType.SINGLE, "δ": Chem.BondType.DOUBLE, "τ": Chem.BondType.TRIPLE,
              "α": Chem.BondType.AROMATIC}
 FLIP = {"": "", "cw": "ccw", "ccw": "cw"}
+ELEMENTS = M.ALLOWED | {"Si", "B"}
+PLANAR_D3 = M.PLANAR_D3 | {"N+"}  # e.g. a nitro group's N
+
+
+def element(atom):
+    """An atom's element symbol with its formal charge appended: N+, O-, S++."""
+    q = atom.GetFormalCharge()
+    return atom.GetSymbol() + ("+" * q if q > 0 else "-" * -q)
 
 
 @dataclass
@@ -308,7 +316,7 @@ def prepare(smiles, max_heavy):
     mol = Chem.MolFromSmiles(smiles)
     if mol is None or (max_heavy is not None and mol.GetNumAtoms() > max_heavy):
         return None
-    if any(a.GetSymbol() not in M.ALLOWED or a.GetFormalCharge() or a.GetIsotope() for a in mol.GetAtoms()):
+    if any(a.GetSymbol() not in ELEMENTS or a.GetIsotope() for a in mol.GetAtoms()):
         return None
     mol = Chem.AddHs(mol)
     rings = [set(r) for r in mol.GetRingInfo().AtomRings()]
@@ -358,11 +366,11 @@ def encode(mol, rng=None):
 
     def atom(i, parent):
         att = "m" if parent is None else mark(parent, i)
-        return Atom(i, mol.GetAtomWithIdx(i).GetSymbol(), att, [child(n, i) for n in nbrs(i, parent)])
+        return Atom(i, element(mol.GetAtomWithIdx(i)), att, [child(n, i) for n in nbrs(i, parent)])
 
     def ring_atom(i, parent):
         kids = [child(n, i) for n in nbrs(i, parent) if not in_ring(i, n)]
-        return RingAtom(i, mol.GetAtomWithIdx(i).GetSymbol(), "", kids)
+        return RingAtom(i, element(mol.GetAtomWithIdx(i)), "", kids)
 
     def edge(u, parent):
         v = pick([n for n in nbrs(u, None) if in_ring(u, n)])
@@ -442,7 +450,8 @@ def to_mol(root):
     elems, bonds, seqs, labels = structure(root)
     rw = Chem.RWMol()
     for i in sorted(elems):
-        a = Chem.Atom(elems[i])
+        a = Chem.Atom(elems[i].rstrip("+-"))
+        a.SetFormalCharge(elems[i].count("+") - elems[i].count("-"))
         a.SetNoImplicit(True)
         rw.AddAtom(a)
     for u, v, mark in bonds:
@@ -532,7 +541,7 @@ def acyclic_rules(mols):
             bond_types.add((min(a.GetDegree(), c.GetDegree()), order, max(a.GetDegree(), c.GetDegree())))
             for end, other in ((a, c), (c, a)):
                 if order >= 2 and other.GetDegree() == 1 and end.GetDegree() >= 3:
-                    term.add((order, end.GetDegree(), end.GetSymbol()))
+                    term.add((order, end.GetDegree(), element(end)))
         for atom in mol.GetAtoms():
             if not atom.IsInRing() and all(b.GetBondType() == Chem.BondType.SINGLE for b in atom.GetBonds()):
                 sp3.add(atom.GetDegree())
@@ -557,7 +566,7 @@ def acyclic_rules(mols):
             out.append(f"{name}: {sx('m1', '?p', sx(head, c, lhs))} => {sx('m1', '?p', sx(head, c, rhs))}")
 
         if (order, deg) == (2, 3):
-            for elem in sorted({e for o, d, e in term if (o, d) == (2, 3)} & M.PLANAR_D3):
+            for elem in sorted({e for o, d, e in term if (o, d) == (2, 3)} & PLANAR_D3):
                 term_rule(f"comm_term_{head}_{elem}", kids, kids[::-1], elem)
         elif (order, deg) == (2, 4):
             term_rule(f"rot_term_{head}", kids, kids[1:] + kids[:1])
@@ -685,6 +694,8 @@ MERGE_CASES = [
     ("trans-decalin", "C1CC[C@H]2CCCC[C@@H]2C1", "C1CC[C@H]2CCCC[C@@H]2C1"),
     ("(E)-cyclooctene", "C1CCC/C=C/CC1", "C1CCC/C=C/CC1"),
     ("(E)-2-methylcyclohexanone oxime", "CC\\1CCCC/C1=N/O", "CC\\1CCCC/C1=N/O"),
+    ("nitrobenzene", "O=[N+]([O-])c1ccccc1", "O=[N+]([O-])c1ccccc1"),
+    ("phenylboronic acid", "OB(O)c1ccccc1", "OB(O)c1ccccc1"),
     ("enantiomers of 2-methyltetrahydrofuran", "C[C@H]1CCCO1", "C[C@@H]1CCCO1"),
     ("cis- vs trans-decalin", "C1CC[C@H]2CCCC[C@H]2C1", "C1CC[C@H]2CCCC[C@@H]2C1"),
     ("(E)- vs (Z)-cyclooctene", "C1CCC/C=C/CC1", "C1CCC/C=C\\CC1"),

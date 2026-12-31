@@ -42,6 +42,18 @@
     "b": "(mE (q2 C (s0 H) (s0 H)) σ (q2 C (s0 H) (s3 C (s0 H) (s0 H) (s0 H))) (R6 σ (q1ccw C (d1 N (s1 O (s0 H)))) σ (q2 C (s0 H) (s0 H)) σ (q2 C (s0 H) (s0 H)) σ (q2 C (s0 H) (s0 H)) σ))"
   },
   {
+    "name": "nitrobenzene",
+    "merge": true,
+    "a": "(mE (q1 C (s0 H)) α (q1 C (s0 H)) (R6 α (q1 C (s0 H)) α (q1 C (s2 N+ (d0 O) (s0 O-))) α (q1 C (s0 H)) α (q1 C (s0 H)) α))",
+    "b": "(m1 O- (s2 N+ (sE (q0 C) α (q1 C (s0 H)) (R6 α (q1 C (s0 H)) α (q1 C (s0 H)) α (q1 C (s0 H)) α (q1 C (s0 H)) α)) (d0 O)))"
+  },
+  {
+    "name": "phenylboronic acid",
+    "merge": true,
+    "a": "(mE (q1 C (s0 H)) α (q1 C (s0 H)) (R6 α (q1 C (s0 H)) α (q1 C (s2 B (s1 O (s0 H)) (s1 O (s0 H)))) α (q1 C (s0 H)) α (q1 C (s0 H)) α))",
+    "b": "(m2 O (s0 H) (s2 B (s1 O (s0 H)) (sE (q0 C) α (q1 C (s0 H)) (R6 α (q1 C (s0 H)) α (q1 C (s0 H)) α (q1 C (s0 H)) α (q1 C (s0 H)) α))))"
+  },
+  {
     "name": "enantiomers of 2-methyltetrahydrofuran",
     "merge": false,
     "a": "(mE (q2 C (s0 H) (s0 H)) σ (q2 C (s0 H) (s0 H)) (R5 σ (q2ccw C (s0 H) (s3 C (s0 H) (s0 H) (s0 H))) σ (q0 O) σ (q2 C (s0 H) (s0 H)) σ))",
