@@ -9,13 +9,13 @@ leaves a tree; spiro and bridged systems are not. Grammar:
   ring atom           (q<n>[cw|ccw] E child...)
   edge                (<att>E u <bond> v ring)
   ring                (R<k> b0 y1 b1 ... y<k-2> b<k-2>)
-  ring bond           sigma | delta | tau | alpha, or (<mark>J ring) when another
-                      ring shares it
+  ring bond           σ | δ | τ | α, or (<bond>J ring) when another ring shares it
   rev                 (rev X): X with every direction-dependent part flipped
 
 <att> is m at the root, else s, d or t for the bond from the parent atom (to u,
-for an edge). Ring bonds use sigma, delta, tau and alpha (aromatic) instead. <n> counts children. A ring hanging on bond (p, q), listed in that
-order, runs from q round to p: b0 joins q and y1, b<k-2> joins y<k-2> and p.
+for an edge); ring bonds are σ, δ, τ and α (aromatic) instead. <n> counts
+children. A ring hanging on bond (p, q), listed in that order, runs from q
+round to p: b0 joins q and y1, b<k-2> joins y<k-2> and p.
 An edge's ring and any J ring in its bond slot both hang on (u, v).
 
 Stereo is read along each atom's neighbour sequence:
@@ -68,10 +68,10 @@ BATCH = 150
 
 CW, CCW = Chem.ChiralType.CHI_TETRAHEDRAL_CW, Chem.ChiralType.CHI_TETRAHEDRAL_CCW
 UNSET_BOND = (Chem.BondStereo.STEREONONE, Chem.BondStereo.STEREOANY)
-RING_MARK = {1: "sigma", 2: "delta", 3: "tau"}
+RING_MARK = {1: "σ", 2: "δ", 3: "τ"}
 BOND_TYPE = {"s": Chem.BondType.SINGLE, "d": Chem.BondType.DOUBLE, "t": Chem.BondType.TRIPLE,
-             "sigma": Chem.BondType.SINGLE, "delta": Chem.BondType.DOUBLE, "tau": Chem.BondType.TRIPLE,
-             "alpha": Chem.BondType.AROMATIC}
+             "σ": Chem.BondType.SINGLE, "δ": Chem.BondType.DOUBLE, "τ": Chem.BondType.TRIPLE,
+             "α": Chem.BondType.AROMATIC}
 FLIP = {"": "", "cw": "ccw", "ccw": "cw"}
 
 
@@ -342,7 +342,7 @@ def encode(mol, rng=None):
 
     def ring_mark(i, j):
         b = mol.GetBondBetweenAtoms(i, j)
-        return "alpha" if b.GetIsAromatic() else RING_MARK[M.bond_order(b)]
+        return "α" if b.GetIsAromatic() else RING_MARK[M.bond_order(b)]
 
     def in_ring(i, j):
         return mol.GetBondBetweenAtoms(i, j).IsInRing()
@@ -447,7 +447,7 @@ def to_mol(root):
         rw.AddAtom(a)
     for u, v, mark in bonds:
         rw.AddBond(u, v, BOND_TYPE[mark])
-        if mark == "alpha":
+        if mark == "α":
             rw.GetBondBetweenAtoms(u, v).SetIsAromatic(True)
             rw.GetAtomWithIdx(u).SetIsAromatic(True)
             rw.GetAtomWithIdx(v).SetIsAromatic(True)
@@ -721,10 +721,10 @@ def main():
     ]
     os.makedirs(OUTDIR, exist_ok=True)
     for name, ts in (("ring_molecules", trees), ("ring_molecules.scram", scrambled)):
-        with open(os.path.join(OUTDIR, f"{name}.json"), "w") as fh:
-            json.dump([render(t) for t in ts], fh, indent=2)
+        with open(os.path.join(OUTDIR, f"{name}.json"), "w", encoding="utf-8") as fh:
+            json.dump([render(t) for t in ts], fh, indent=2, ensure_ascii=False)
             fh.write("\n")
-    with open(os.path.join(OUTDIR, "ring_molecules.rewrites"), "w") as fh:
+    with open(os.path.join(OUTDIR, "ring_molecules.rewrites"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print(f"wrote {len(trees)} molecules (canonical and scrambled) and {len(rules)} rules")
 
